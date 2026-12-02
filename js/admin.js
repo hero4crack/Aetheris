@@ -1,0 +1,358 @@
+/**
+ * Panel de Administración — Aetheris Systems
+ * Solo visible para cuentas autorizadas y protegido por reglas de servidor en Cloud Firestore.
+ */
+export const ADMIN_EMAILS = ['hectorlamaquina14@gmail.com'];
+
+export function isAdminUser(user) {
+  if (!user?.email) return false;
+  return ADMIN_EMAILS.includes(user.email.toLowerCase());
+}
+
+export class AetherisAdminPanel {
+  constructor(authManager) {
+    this.authManager = authManager;
+    this.modal = document.getElementById('admin-modal');
+    this.closeBtn = document.getElementById('admin-close');
+    this.dismissBtn = document.getElementById('admin-dismiss');
+    this.openBtn = document.getElementById('open-admin-btn');
+    this.mobileOpenBtn = document.getElementById('mobile-admin-btn');
+
+    this.tabs = Array.from(document.querySelectorAll('.admin-tab'));
+    this.ordersPane = document.getElementById('admin-pane-orders');
+    this.projectsPane = document.getElementById('admin-pane-projects');
+
+    this.ordersListEl = document.getElementById('admin-orders-list');
+    this.projectsListEl = document.getElementById('admin-projects-list');
+    this.statusBanner = document.getElementById('admin-status-banner');
+
+    // Formulario de crear/editar proyecto
+    this.projectForm = document.getElementById('admin-project-form');
+    this.projIdInput = document.getElementById('admin-proj-id');
+    this.projEmailInput = document.getElementById('admin-proj-email');
+    this.projUidInput = document.getElementById('admin-proj-uid');
+    this.projNameInput = document.getElementById('admin-proj-name');
+    this.projStageInput = document.getElementById('admin-proj-stage');
+    this.projProgressInput = document.getElementById('admin-proj-progress');
+    this.projRepoInput = document.getElementById('admin-proj-repo');
+    this.projPreviewInput = document.getElementById('admin-proj-preview');
+    this.projResetBtn = document.getElementById('admin-proj-reset');
+
+    this.ordersCache = [];
+    this.projectsCache = [];
+
+    this.bindEvents();
+  }
+
+  bindEvents() {
+    this.openBtn?.addEventListener('click', () => this.open());
+    this.mobileOpenBtn?.addEventListener('click', () => {
+      const mobileDrawer = document.getElementById('mobile-drawer');
+      const navToggle = document.getElementById('nav-toggle');
+      mobileDrawer?.setAttribute('hidden', '');
+      navToggle?.setAttribute('aria-expanded', 'false');
+      this.open();
+    });
+
+    this.closeBtn?.addEventListener('click', () => this.close());
+    this.dismissBtn?.addEventListener('click', () => this.close());
+    this.modal?.addEventListener('click', (e) => {
+      if (e.target === this.modal) this.close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.modal && !this.modal.hasAttribute('hidden')) {
+        this.close();
+      }
+    });
+
+    this.tabs.forEach((tab) => {
+      tab.addEventListener('click', () => this.switchTab(tab.dataset.adminTab));
+    });
+
+    this.projectForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.saveProject();
+    });
+
+    this.projResetBtn?.addEventListener('click', () => this.resetProjectForm());
+  }
+
+  switchTab(tabName) {
+    const isProjects = tabName === 'projects';
+    this.tabs.forEach((t) => t.classList.toggle('is-active', t.dataset.adminTab === tabName));
+    if (this.ordersPane) this.ordersPane.hidden = isProjects;
+    if (this.projectsPane) this.projectsPane.hidden = !isProjects;
+  }
+
+  showBanner(msg, type = 'success') {
+    if (!this.statusBanner) return;
+    this.statusBanner.textContent = msg;
+    this.statusBanner.classList.remove('is-error', 'is-success');
+    this.statusBanner.classList.add(type === 'error' ? 'is-error' : 'is-success');
+    this.statusBanner.hidden = false;
+  }
+
+  clearBanner() {
+    if (!this.statusBanner) return;
+    this.statusBanner.hidden = true;
+    this.statusBanner.textContent = '';
+  }
+
+  async open() {
+    const ctx = this.authManager?.getDbContext();
+    if (!ctx || !isAdminUser(ctx.user)) return;
+
+    this.clearBanner();
+    this.switchTab('orders');
+    this.modal?.removeAttribute('hidden');
+    await this.refreshAll(ctx);
+  }
+
+  close() {
+    this.modal?.setAttribute('hidden', '');
+  }
+
+  async refreshAll(ctx) {
+    if (!ctx) return;
+    const { db, firestoreMod } = ctx;
+    const { collection, getDocs } = firestoreMod;
+
+    try {
+      const [ordersSnap, projectsSnap] = await Promise.all([
+        getDocs(collection(db, 'orders')),
+        getDocs(collection(db, 'projects'))
+      ]);
+
+      this.ordersCache = [];
+      ordersSnap.forEach((d) => this.ordersCache.push({ id: d.id, ...d.data() }));
+      this.ordersCache.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      this.projectsCache = [];
+      projectsSnap.forEach((d) => this.projectsCache.push({ id: d.id, ...d.data() }));
+
+      this.renderOrders(ctx);
+      this.renderProjects(ctx);
+    } catch (err) {
+      console.error('Error cargando datos de admin:', err);
+      this.showBanner(
+        'Falta publicar la regla de Administrador en Firestore para leer todas las órdenes y proyectos.',
+        'error'
+      );
+    }
+  }
+
+  renderOrders(ctx) {
+    if (!this.ordersListEl) return;
+    if (this.ordersCache.length === 0) {
+      this.ordersListEl.innerHTML = '<p class="portal-muted">No hay cotizaciones registradas todavía.</p>';
+      return;
+    }
+
+    this.ordersListEl.innerHTML = this.ordersCache
+      .map((o) => {
+        const dateStr = o.createdAt?.seconds
+          ? new Date(o.createdAt.seconds * 1000).toLocaleDateString('es-VE')
+          : 'Reciente';
+        const modulesList = Array.isArray(o.modules) && o.modules.length > 0 ? o.modules.join(', ') : 'Estándar';
+
+        return `
+          <div class="admin-item-card" data-order-id="${o.id}">
+            <div class="admin-item-head">
+              <div>
+                <strong>${o.userName || 'Cliente'}</strong>
+                <span class="admin-item-sub">${o.userEmail || ''} · ${dateStr}</span>
+              </div>
+              <select class="admin-status-select js-order-status" data-id="${o.id}" aria-label="Estado de cotización">
+                <option value="pendiente" ${o.status === 'pendiente' ? 'selected' : ''}>pendiente</option>
+                <option value="en revisión" ${o.status === 'en revisión' ? 'selected' : ''}>en revisión</option>
+                <option value="aprobado" ${o.status === 'aprobado' ? 'selected' : ''}>aprobado</option>
+                <option value="rechazado" ${o.status === 'rechazado' ? 'selected' : ''}>rechazado</option>
+              </select>
+            </div>
+            <div class="admin-item-meta">
+              <div><b>Sistema:</b> ${o.modality || ''}</div>
+              <div><b>Módulos:</b> ${modulesList}</div>
+              <div><b>Plazo:</b> ${o.timeline || ''}</div>
+              ${o.description ? `<div><b>Notas:</b> ${o.description}</div>` : ''}
+            </div>
+            <div class="admin-item-actions">
+              <button type="button" class="btn btn-demo btn-sm js-activate-project" data-id="${o.id}">
+                Convertir en Proyecto Activo
+              </button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    this.ordersListEl.querySelectorAll('.js-order-status').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        const orderId = sel.dataset.id;
+        const newStatus = sel.value;
+        try {
+          const { doc, updateDoc } = ctx.firestoreMod;
+          await updateDoc(doc(ctx.db, 'orders', orderId), { status: newStatus });
+          this.showBanner(`Estado actualizado a "${newStatus}".`, 'success');
+        } catch (err) {
+          console.error(err);
+          this.showBanner('No se pudo actualizar el estado. Verifica las reglas de Firestore.', 'error');
+        }
+      });
+    });
+
+    this.ordersListEl.querySelectorAll('.js-activate-project').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const order = this.ordersCache.find((x) => x.id === btn.dataset.id);
+        if (!order) return;
+        this.resetProjectForm();
+        if (this.projEmailInput) this.projEmailInput.value = order.userEmail || '';
+        if (this.projUidInput) this.projUidInput.value = order.userId || '';
+        if (this.projNameInput) this.projNameInput.value = order.modality || '';
+        if (this.projStageInput) this.projStageInput.value = '01 · ARQUITECTURA';
+        if (this.projProgressInput) this.projProgressInput.value = '15';
+        this.switchTab('projects');
+      });
+    });
+  }
+
+  renderProjects(ctx) {
+    if (!this.projectsListEl) return;
+    if (this.projectsCache.length === 0) {
+      this.projectsListEl.innerHTML = '<p class="portal-muted">Aún no hay proyectos activos. Crea uno arriba o desde una solicitud.</p>';
+      return;
+    }
+
+    this.projectsListEl.innerHTML = this.projectsCache
+      .map(
+        (p) => `
+        <div class="admin-item-card">
+          <div class="admin-item-head">
+            <div>
+              <strong>${p.name || 'Proyecto'}</strong>
+              <span class="admin-item-sub">${p.clientEmail || ''} · ${p.stage || ''} · <b>${p.progress ?? 0}%</b></span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm js-edit-project" data-id="${p.id}">Editar</button>
+          </div>
+          <div class="admin-milestone-row">
+            <input type="text" class="admin-ms-title" placeholder="Nuevo avance (ej. Módulo de Facturación listo)" />
+            <input type="text" class="admin-ms-commit" placeholder="Commit / Nota corta" />
+            <button type="button" class="btn btn-lime btn-sm js-add-milestone" data-id="${p.id}">+ Publicar Avance</button>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+
+    this.projectsListEl.querySelectorAll('.js-edit-project').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const proj = this.projectsCache.find((x) => x.id === btn.dataset.id);
+        if (!proj) return;
+        if (this.projIdInput) this.projIdInput.value = proj.id;
+        if (this.projEmailInput) this.projEmailInput.value = proj.clientEmail || '';
+        if (this.projUidInput) this.projUidInput.value = proj.userId || '';
+        if (this.projNameInput) this.projNameInput.value = proj.name || '';
+        if (this.projStageInput) this.projStageInput.value = proj.stage || '01 · ARQUITECTURA';
+        if (this.projProgressInput) this.projProgressInput.value = String(proj.progress ?? 0);
+        if (this.projRepoInput) this.projRepoInput.value = proj.repoLabel || '';
+        if (this.projPreviewInput) this.projPreviewInput.value = proj.previewUrl || '';
+        this.projNameInput?.focus();
+      });
+    });
+
+    this.projectsListEl.querySelectorAll('.js-add-milestone').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const card = btn.closest('.admin-item-card');
+        const title = card?.querySelector('.admin-ms-title')?.value.trim();
+        const detail = card?.querySelector('.admin-ms-commit')?.value.trim();
+        const proj = this.projectsCache.find((x) => x.id === btn.dataset.id);
+        if (!proj || !title) {
+          this.showBanner('Escribe el título del avance antes de publicarlo.', 'error');
+          return;
+        }
+
+        const updates = Array.isArray(proj.updates) ? [...proj.updates] : [];
+        updates.push({
+          title,
+          detail: detail || '',
+          date: new Date().toLocaleDateString('es-VE'),
+          commit: ''
+        });
+
+        try {
+          const { doc, updateDoc } = ctx.firestoreMod;
+          await updateDoc(doc(ctx.db, 'projects', proj.id), { updates });
+          this.showBanner(`Avance publicado en "${proj.name}".`, 'success');
+          await this.refreshAll(ctx);
+        } catch (err) {
+          console.error(err);
+          this.showBanner('No se pudo publicar el avance.', 'error');
+        }
+      });
+    });
+  }
+
+  resetProjectForm() {
+    this.projectForm?.reset();
+    if (this.projIdInput) this.projIdInput.value = '';
+    if (this.projUidInput) this.projUidInput.value = '';
+  }
+
+  async saveProject() {
+    const ctx = this.authManager?.getDbContext();
+    if (!ctx || !isAdminUser(ctx.user)) return;
+
+    const projId = this.projIdInput?.value.trim() || '';
+    const clientEmail = this.projEmailInput?.value.trim() || '';
+    const userId = this.projUidInput?.value.trim() || '';
+    const name = this.projNameInput?.value.trim() || '';
+    const stage = this.projStageInput?.value.trim() || '01 · ARQUITECTURA';
+    const progress = Math.max(0, Math.min(100, Number(this.projProgressInput?.value || 0)));
+    const repoLabel = this.projRepoInput?.value.trim() || '';
+    const previewUrl = this.projPreviewInput?.value.trim() || '';
+
+    if (!clientEmail || !name) {
+      this.showBanner('El correo del cliente y el nombre del proyecto son obligatorios.', 'error');
+      return;
+    }
+
+    try {
+      const { collection, doc, addDoc, updateDoc, serverTimestamp } = ctx.firestoreMod;
+      const payload = {
+        clientEmail,
+        userId,
+        name,
+        stage,
+        progress,
+        repoLabel,
+        previewUrl,
+        updatedAt: serverTimestamp()
+      };
+
+      if (projId) {
+        await updateDoc(doc(ctx.db, 'projects', projId), payload);
+        this.showBanner(`Proyecto "${name}" actualizado.`, 'success');
+      } else {
+        await addDoc(collection(ctx.db, 'projects'), {
+          ...payload,
+          updates: [
+            {
+              title: 'Inicio de proyecto y configuración de repositorio',
+              detail: 'Entorno base creado y vinculado al portal del cliente.',
+              date: new Date().toLocaleDateString('es-VE'),
+              commit: 'init'
+            }
+          ],
+          createdAt: serverTimestamp()
+        });
+        this.showBanner(`Proyecto "${name}" creado para ${clientEmail}.`, 'success');
+      }
+
+      this.resetProjectForm();
+      await this.refreshAll(ctx);
+    } catch (err) {
+      console.error('Error guardando proyecto:', err);
+      this.showBanner('No se pudo guardar el proyecto. Verifica tus reglas de Firestore.', 'error');
+    }
+  }
+}

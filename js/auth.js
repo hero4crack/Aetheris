@@ -1,4 +1,5 @@
 import { FIREBASE_CONFIG, isFirebaseConfigured } from './firebase-config.js';
+import { isAdminUser } from './admin.js';
 
 const FIREBASE_VERSION = '10.14.1';
 
@@ -69,6 +70,8 @@ export class AetherisAuthManager {
     this.mobileUserBox = document.getElementById('mobile-user-box');
     this.mobileUserName = document.getElementById('mobile-user-name');
     this.mobileLogoutBtn = document.getElementById('mobile-logout-btn');
+    this.openAdminBtn = document.getElementById('open-admin-btn');
+    this.mobileAdminBtn = document.getElementById('mobile-admin-btn');
 
     // Modal de confirmación de cierre de sesión
     this.logoutModal = document.getElementById('logout-modal');
@@ -408,6 +411,10 @@ export class AetherisAuthManager {
 
     if (this.userChip) this.userChip.hidden = !isLoggedIn;
     if (this.mobileUserBox) this.mobileUserBox.hidden = !isLoggedIn;
+
+    const isAdmin = isLoggedIn && isAdminUser(user);
+    if (this.openAdminBtn) this.openAdminBtn.hidden = !isAdmin;
+    if (this.mobileAdminBtn) this.mobileAdminBtn.hidden = !isAdmin;
 
     if (isLoggedIn) {
       if (this.userNameEl) this.userNameEl.textContent = shortName;

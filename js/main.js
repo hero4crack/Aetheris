@@ -3,6 +3,7 @@ import { ProjectConfigurator, buildDirectWhatsAppUrl } from './configurator.js';
 import { AetherisAuthManager } from './auth.js';
 import { AetherisDemoViewer } from './demo.js';
 import { AetherisClientPortal } from './portal.js';
+import { AetherisAdminPanel } from './admin.js';
 
 /**
  * Especificaciones técnicas detalladas para los modales de Soluciones Base.
@@ -80,8 +81,9 @@ document.addEventListener('DOMContentLoaded', () => {
     travelToStation('configurador');
   });
 
-  // 2c. Inicializar Portal de Avances del Cliente
+  // 2c. Inicializar Portal de Avances del Cliente y Panel Admin
   new AetherisClientPortal(authManager);
+  new AetherisAdminPanel(authManager);
 
   // 3. Configurar enlaces directos a WhatsApp Ejecutivo
   const directWaUrl = buildDirectWhatsAppUrl();

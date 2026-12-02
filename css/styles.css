@@ -1509,6 +1509,28 @@ textarea:focus {
   color: var(--accent-lime);
 }
 
+.user-admin-btn {
+  background: rgba(198, 255, 0, 0.16);
+  border: 1px solid rgba(198, 255, 0, 0.48);
+  border-radius: 999px;
+  color: var(--accent-lime);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 3px 9px;
+  transition: all var(--transition);
+}
+
+.user-admin-btn[hidden] {
+  display: none;
+}
+
+.user-admin-btn:hover {
+  background: var(--accent-lime);
+  color: var(--bg-midnight);
+}
+
 .mobile-user-actions {
   display: flex;
   align-items: center;
@@ -2273,6 +2295,110 @@ textarea:focus {
 }
 
 /* ==========================================================================
+   PANEL DE ADMINISTRACIÓN
+   ========================================================================== */
+.admin-modal-dialog {
+  max-width: 860px;
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-item-card {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(5, 13, 46, 0.74);
+  border: 1px solid rgba(26, 77, 255, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-item-head strong {
+  display: block;
+  color: var(--text-white);
+  font-size: 0.96rem;
+}
+
+.admin-item-sub {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.admin-status-select {
+  background: rgba(0, 31, 63, 0.85);
+  border: 1px solid rgba(46, 230, 197, 0.4);
+  border-radius: var(--radius-sm);
+  color: var(--accent-lime);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.admin-item-meta {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-item-meta b {
+  color: var(--text-white);
+}
+
+.admin-project-form {
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(5, 13, 46, 0.74);
+  border: 1px solid rgba(46, 230, 197, 0.3);
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.admin-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.admin-milestone-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr auto;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(26, 77, 255, 0.2);
+}
+
+.admin-milestone-row input {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(26, 77, 255, 0.32);
+  background: rgba(0, 31, 63, 0.75);
+  color: var(--text-white);
+  font-size: 0.82rem;
+}
+
+/* ==========================================================================
    RESPONSIVIDAD (TABLET & MOBILE — OPTIMIZADO PARA TIKTOK / SMARTPHONES)
    ========================================================================== */
 @media (max-width: 1024px) {
@@ -2452,7 +2578,9 @@ textarea:focus {
 
   .card-actions,
   .card-actions-triple,
-  .demo-kpis {
+  .demo-kpis,
+  .admin-form-grid,
+  .admin-milestone-row {
     grid-template-columns: 1fr;
   }
 
