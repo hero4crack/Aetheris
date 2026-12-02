@@ -103,6 +103,7 @@ header {
   z-index: 1;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   perspective: 1400px;
   perspective-origin: 50% 50%;
@@ -1449,18 +1450,91 @@ textarea:focus {
 }
 
 @media (max-width: 768px) {
+  .spatial-stage {
+    perspective: 920px;
+  }
+
+  .container {
+    padding: 0 18px;
+  }
+
   .section {
-    padding: calc(var(--nav-height) + 20px) 0 92px;
+    padding: calc(var(--nav-height) + 18px) 0 calc(92px + env(safe-area-inset-bottom, 0px));
+    -webkit-overflow-scrolling: touch;
+    transition:
+      transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.9s ease;
+  }
+
+  .section > .container {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .hero-section {
+    justify-content: flex-start;
+  }
+
+  .hero-section > .container {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+
+  .hero-badge {
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    padding: 6px 12px;
+    margin-bottom: 18px;
+    max-width: 100%;
+  }
+
+  .hero-title {
+    font-size: clamp(1.72rem, 7.2vw, 2.35rem);
+    margin-bottom: 14px;
+  }
+
+  .hero-subtitle {
+    font-size: 0.96rem;
+    margin-bottom: 24px;
+  }
+
+  .hero-cta {
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+
+  .section-header {
+    margin-bottom: 28px;
   }
 
   .spatial-hud {
-    left: 16px;
-    bottom: 16px;
+    left: 14px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     padding: 8px 12px;
+    gap: 10px;
+    max-width: calc(100vw - 88px);
+  }
+
+  .hud-dots {
+    gap: 6px;
+  }
+
+  .hud-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .hud-dot.is-active {
+    width: 18px;
   }
 
   .hud-label {
-    display: none;
+    font-size: 0.64rem;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .nav-links,
@@ -1522,9 +1596,9 @@ textarea:focus {
   }
 
   .whatsapp-fab {
-    right: 16px;
-    bottom: 16px;
-    width: 50px;
-    height: 50px;
+    right: 14px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: 48px;
+    height: 48px;
   }
 }

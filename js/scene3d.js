@@ -74,13 +74,16 @@ export class AetherisScene3D {
     this.zTravel = 0;
 
     this.mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    this.isMobile = window.innerWidth <= 768;
     this.fov = 740;
 
     // 3 cintas más cerradas y densas que se extienden hasta el infinito
+    const strandScale = this.isMobile ? 0.68 : 1;
+    const segmentCount = this.isMobile ? 85 : 125;
     this.ribbons = [
       {
-        strands: 54,
-        segments: 125,
+        strands: Math.round(54 * strandScale),
+        segments: segmentCount,
         width: 130,
         span: 4800,
         phase: 0.0,
@@ -88,8 +91,8 @@ export class AetherisScene3D {
         palette: 'aqua'
       },
       {
-        strands: 46,
-        segments: 125,
+        strands: Math.round(46 * strandScale),
+        segments: segmentCount,
         width: 105,
         span: 4800,
         phase: 2.2,
@@ -97,8 +100,8 @@ export class AetherisScene3D {
         palette: 'mint'
       },
       {
-        strands: 36,
-        segments: 125,
+        strands: Math.round(36 * strandScale),
+        segments: segmentCount,
         width: 85,
         span: 4800,
         phase: 4.4,
@@ -109,7 +112,7 @@ export class AetherisScene3D {
 
     // Partículas 3D lentas acompañando el viaje espacial
     this.particles = [];
-    this.initParticles(170);
+    this.initParticles(this.isMobile ? 95 : 170);
 
     this.resize();
     this.bindEvents();
@@ -145,6 +148,22 @@ export class AetherisScene3D {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.cx = this.width * 0.5;
     this.cy = this.height * 0.5;
+
+    this.isMobile = this.width <= 768;
+    this.isPortrait = this.height > this.width;
+    const aspect = this.width / Math.max(this.height, 1);
+
+    // En pantallas verticales (teléfonos), alejamos y ajustamos el FOV para que
+    // las cintas 3D abracen la pantalla de esquina a esquina sin recortarse.
+    if (this.isPortrait) {
+      this.fov = Math.max(420, Math.min(680, this.width * 1.15));
+      this.mobileZBoost = Math.round((1 - Math.min(1, aspect)) * 420);
+      this.mobileRotZOffset = 0.42;
+    } else {
+      this.fov = 740;
+      this.mobileZBoost = 0;
+      this.mobileRotZOffset = 0;
+    }
   }
 
   bindEvents() {
@@ -155,6 +174,27 @@ export class AetherisScene3D {
       (e) => {
         this.mouse.targetX = (e.clientX / Math.max(this.width, 1) - 0.5) * 2;
         this.mouse.targetY = (e.clientY / Math.max(this.height, 1) - 0.5) * 2;
+      },
+      { passive: true }
+    );
+
+    const handleTouch = (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      const t = e.touches[0];
+      this.mouse.targetX = (t.clientX / Math.max(this.width, 1) - 0.5) * 1.6;
+      this.mouse.targetY = (t.clientY / Math.max(this.height, 1) - 0.5) * 1.6;
+    };
+    window.addEventListener('touchstart', handleTouch, { passive: true });
+    window.addEventListener('touchmove', handleTouch, { passive: true });
+
+    window.addEventListener(
+      'deviceorientation',
+      (e) => {
+        if (e.gamma == null || e.beta == null) return;
+        const normX = Math.max(-1, Math.min(1, e.gamma / 35));
+        const normY = Math.max(-1, Math.min(1, (e.beta - 40) / 35));
+        this.mouse.targetX = normX * 0.9;
+        this.mouse.targetY = normY * 0.9;
       },
       { passive: true }
     );
@@ -277,15 +317,20 @@ export class AetherisScene3D {
     this.mouse.x += (this.mouse.targetX - this.mouse.x) * 0.045;
     this.mouse.y += (this.mouse.targetY - this.mouse.y) * 0.045;
 
+    const driftX = this.isMobile ? Math.sin(this.elapsed * 0.7) * 0.25 : 0;
+    const driftY = this.isMobile ? Math.cos(this.elapsed * 0.55) * 0.2 : 0;
+    const px = this.mouse.x + driftX;
+    const py = this.mouse.y + driftY;
+
     // Cámara espacial con impulso "fummm" pronunciado durante el viaje entre estaciones
     const cam = {
-      x: st.camX + this.mouse.x * 55,
-      y: st.camY + this.mouse.y * 35,
-      z: st.camZ - this.travelImpulse * 280,
-      fov: this.fov + this.travelImpulse * 260,
-      rotY: st.rotY + this.mouse.x * 0.08,
-      rotX: st.rotX + this.mouse.y * 0.05,
-      rotZ: st.rotZ + this.travelImpulse * 0.1
+      x: st.camX * (this.isPortrait ? 0.55 : 1) + px * 55,
+      y: st.camY * (this.isPortrait ? 0.75 : 1) + py * 35,
+      z: st.camZ + (this.mobileZBoost || 0) - this.travelImpulse * (this.isMobile ? 210 : 280),
+      fov: this.fov + this.travelImpulse * (this.isMobile ? 180 : 260),
+      rotY: st.rotY + px * 0.08,
+      rotX: st.rotX + py * 0.05,
+      rotZ: st.rotZ + (this.mobileRotZOffset || 0) + this.travelImpulse * 0.1
     };
 
     this.drawBackground();

@@ -104,21 +104,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const cam = STATION_COORDS[activeId];
     if (!cam) return;
 
+    const isMobile = window.innerWidth <= 768;
+    const xMult = isMobile ? 0.22 : 0.55;
+    const yMult = isMobile ? 0.36 : 0.55;
+    const zMult = isMobile ? 0.42 : 0.52;
+
     sections.forEach((sec) => {
       const id = sec.id;
       const pos = STATION_COORDS[id];
       const relX = pos.x - cam.x;
       const relY = pos.y - cam.y;
       const relZ = pos.z - cam.z;
-      const relRotX = pos.rotX - cam.rotX;
-      const relRotY = pos.rotY - cam.rotY;
+      const relRotX = (pos.rotX - cam.rotX) * (isMobile ? 0.65 : 1);
+      const relRotY = (pos.rotY - cam.rotY) * (isMobile ? 0.65 : 1);
 
       if (id === activeId) {
         sec.classList.add('is-active');
         sec.scrollTop = 0;
         sec.style.transform = 'translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)';
         sec.style.opacity = '1';
-        sec.style.filter = 'blur(0px)';
+        sec.style.filter = isMobile ? 'none' : 'blur(0px)';
         sec.style.zIndex = '5';
       } else {
         sec.classList.remove('is-active');
@@ -126,17 +131,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (relZ > 150) {
           // Estación que ya quedó detrás de la cámara
-          sec.style.transform = `translate3d(${relX * 0.85}px, ${relY * 0.85}px, 950px) rotateX(${relRotX}deg) rotateY(${relRotY}deg) scale(1.28)`;
+          const behindX = relX * (isMobile ? 0.32 : 0.85);
+          const behindY = relY * (isMobile ? 0.45 : 0.85);
+          const behindZ = isMobile ? 620 : 950;
+          sec.style.transform = `translate3d(${behindX}px, ${behindY}px, ${behindZ}px) rotateX(${relRotX}deg) rotateY(${relRotY}deg) scale(1.22)`;
           sec.style.opacity = '0';
-          sec.style.filter = 'blur(12px)';
+          sec.style.filter = isMobile ? 'none' : 'blur(12px)';
         } else {
           // Estación visible flotando más lejos en el espacio 3D
           const distFactor = Math.min(1, Math.abs(relZ) / 6200);
-          const scale = Math.max(0.22, 0.56 - distFactor * 0.3);
-          const opacity = Math.max(0.06, 0.28 - distFactor * 0.2);
-          const blurPx = (2.4 + distFactor * 4.2).toFixed(1);
+          const scale = Math.max(0.22, (isMobile ? 0.48 : 0.56) - distFactor * 0.26);
+          const opacity = Math.max(0.05, (isMobile ? 0.2 : 0.28) - distFactor * 0.16);
+          const blurPx = (isMobile ? 1.5 + distFactor * 1.8 : 2.4 + distFactor * 4.2).toFixed(1);
 
-          sec.style.transform = `translate3d(${relX * 0.55}px, ${relY * 0.55}px, ${relZ * 0.52}px) rotateX(${relRotX}deg) rotateY(${relRotY}deg) scale(${scale.toFixed(2)})`;
+          sec.style.transform = `translate3d(${relX * xMult}px, ${relY * yMult}px, ${relZ * zMult}px) rotateX(${relRotX}deg) rotateY(${relRotY}deg) scale(${scale.toFixed(2)})`;
           sec.style.opacity = opacity.toFixed(2);
           sec.style.filter = `blur(${blurPx}px)`;
         }
@@ -188,6 +196,58 @@ document.addEventListener('DOMContentLoaded', () => {
       if (targetId) travelToStation(targetId);
     });
   });
+
+  window.addEventListener(
+    'resize',
+    () => {
+      renderSpatialLayout(currentStation);
+    },
+    { passive: true }
+  );
+
+  // Gestos táctiles horizontales (swipe) para viajar entre estaciones en teléfono
+  const spatialStage = document.getElementById('spatial-stage');
+  if (spatialStage) {
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeActive = false;
+
+    spatialStage.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+        swipeActive = true;
+      },
+      { passive: true }
+    );
+
+    spatialStage.addEventListener(
+      'touchend',
+      (e) => {
+        if (!swipeActive || !e.changedTouches || e.changedTouches.length === 0) return;
+        swipeActive = false;
+        const specModal = document.getElementById('spec-modal');
+        if (specModal && !specModal.hasAttribute('hidden')) return;
+
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.55) {
+          const idx = stationIds.indexOf(currentStation);
+          if (dx < 0 && idx < stationIds.length - 1) {
+            travelToStation(stationIds[idx + 1]);
+          } else if (dx > 0 && idx > 0) {
+            travelToStation(stationIds[idx - 1]);
+          }
+        }
+      },
+      { passive: true }
+    );
+  }
 
   // Menú móvil
   const navToggle = document.getElementById('nav-toggle');
