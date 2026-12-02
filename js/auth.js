@@ -63,7 +63,11 @@ export class AetherisAuthManager {
     // Navbar & Mobile Drawer
     this.openAuthBtn = document.getElementById('open-auth-btn');
     this.mobileAuthBtn = document.getElementById('mobile-auth-btn');
+    this.userMenuWrapper = document.getElementById('user-menu-wrapper');
     this.userChip = document.getElementById('user-chip');
+    this.userDropdown = document.getElementById('user-dropdown');
+    this.userDropdownRole = document.getElementById('user-dropdown-role');
+    this.userDropdownEmail = document.getElementById('user-dropdown-email');
     this.userAvatar = document.getElementById('user-avatar');
     this.userNameEl = document.getElementById('user-display-name');
     this.logoutBtn = document.getElementById('logout-btn');
@@ -120,7 +124,31 @@ export class AetherisAuthManager {
 
     this.forgotBtn?.addEventListener('click', () => this.handlePasswordReset());
 
-    this.logoutBtn?.addEventListener('click', () => this.openLogoutModal());
+    this.logoutBtn?.addEventListener('click', () => {
+      this.closeUserDropdown();
+      this.openLogoutModal();
+    });
+
+    this.userChip?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggleUserDropdown();
+    });
+
+    this.userDropdown?.addEventListener('click', (e) => {
+      if (e.target.closest('.user-dropdown-item')) {
+        this.closeUserDropdown();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (
+        this.userDropdown &&
+        !this.userDropdown.hasAttribute('hidden') &&
+        !this.userMenuWrapper?.contains(e.target)
+      ) {
+        this.closeUserDropdown();
+      }
+    });
     this.mobileLogoutBtn?.addEventListener('click', () => {
       const mobileDrawer = document.getElementById('mobile-drawer');
       const navToggle = document.getElementById('nav-toggle');
@@ -401,6 +429,23 @@ export class AetherisAuthManager {
     }
   }
 
+  toggleUserDropdown() {
+    if (!this.userDropdown || !this.userChip) return;
+    const isHidden = this.userDropdown.hasAttribute('hidden');
+    if (isHidden) {
+      this.userDropdown.removeAttribute('hidden');
+      this.userChip.setAttribute('aria-expanded', 'true');
+    } else {
+      this.closeUserDropdown();
+    }
+  }
+
+  closeUserDropdown() {
+    if (!this.userDropdown || !this.userChip) return;
+    this.userDropdown.setAttribute('hidden', '');
+    this.userChip.setAttribute('aria-expanded', 'false');
+  }
+
   updateUserUi(user) {
     const isLoggedIn = Boolean(user);
     const displayName = user?.displayName || user?.email?.split('@')[0] || 'Cliente';
@@ -409,8 +454,9 @@ export class AetherisAuthManager {
     if (this.openAuthBtn) this.openAuthBtn.hidden = isLoggedIn;
     if (this.mobileAuthBtn) this.mobileAuthBtn.hidden = isLoggedIn;
 
-    if (this.userChip) this.userChip.hidden = !isLoggedIn;
+    if (this.userMenuWrapper) this.userMenuWrapper.hidden = !isLoggedIn;
     if (this.mobileUserBox) this.mobileUserBox.hidden = !isLoggedIn;
+    if (!isLoggedIn) this.closeUserDropdown();
 
     const isAdmin = isLoggedIn && isAdminUser(user);
     if (this.openAdminBtn) this.openAdminBtn.hidden = !isAdmin;
@@ -419,6 +465,12 @@ export class AetherisAuthManager {
     if (isLoggedIn) {
       if (this.userNameEl) this.userNameEl.textContent = shortName;
       if (this.mobileUserName) this.mobileUserName.textContent = displayName;
+      if (this.userDropdownRole) {
+        this.userDropdownRole.textContent = isAdmin ? 'Administrador' : 'Cuenta Cliente';
+      }
+      if (this.userDropdownEmail) {
+        this.userDropdownEmail.textContent = user.email || '';
+      }
       if (this.userAvatar) {
         if (user.photoURL) {
           this.userAvatar.innerHTML = `<img src="${user.photoURL}" alt="${shortName}" referrerpolicy="no-referrer" />`;

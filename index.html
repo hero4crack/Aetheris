@@ -69,12 +69,30 @@
 
       <div class="nav-actions">
         <button type="button" class="btn btn-outline btn-sm btn-auth" id="open-auth-btn">Acceder</button>
-        <div class="user-chip" id="user-chip" hidden>
-          <span class="user-avatar" id="user-avatar" aria-hidden="true">C</span>
-          <span class="user-display-name" id="user-display-name">Cliente</span>
-          <button type="button" class="user-portal-btn" id="open-portal-btn" title="Ver avances de mi proyecto">Avances</button>
-          <button type="button" class="user-admin-btn" id="open-admin-btn" title="Panel de Administración" hidden>Admin</button>
-          <button type="button" class="user-logout-btn" id="logout-btn" title="Cerrar sesión" aria-label="Cerrar sesión">Salir</button>
+        <div class="user-menu-wrapper" id="user-menu-wrapper" hidden>
+          <button type="button" class="user-chip" id="user-chip" aria-expanded="false" aria-haspopup="true" aria-controls="user-dropdown">
+            <span class="user-avatar" id="user-avatar" aria-hidden="true">C</span>
+            <span class="user-display-name" id="user-display-name">Cliente</span>
+            <svg class="user-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="user-dropdown glass-card" id="user-dropdown" role="menu" hidden>
+            <div class="user-dropdown-header">
+              <span class="user-dropdown-role" id="user-dropdown-role">Cuenta Cliente</span>
+              <span class="user-dropdown-email" id="user-dropdown-email"></span>
+            </div>
+            <button type="button" class="user-dropdown-item" id="open-portal-btn" role="menuitem">
+              <span>Avances de mi Proyecto</span>
+            </button>
+            <button type="button" class="user-dropdown-item is-admin" id="open-admin-btn" role="menuitem" hidden>
+              <span>Panel de Administración</span>
+            </button>
+            <div class="user-dropdown-divider" aria-hidden="true"></div>
+            <button type="button" class="user-dropdown-item is-danger" id="logout-btn" role="menuitem">
+              <span>Cerrar Sesión</span>
+            </button>
+          </div>
         </div>
         <a href="#configurador" class="btn btn-lime btn-sm">Cotizar Proyecto</a>
         <a href="#" class="btn-icon-wa js-whatsapp-direct" aria-label="Contactar por WhatsApp" title="WhatsApp Directo">
