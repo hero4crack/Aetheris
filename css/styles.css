@@ -1675,6 +1675,48 @@ textarea:focus {
   color: var(--accent-lime);
 }
 
+.logout-modal-dialog {
+  max-width: 420px;
+  text-align: center;
+}
+
+.logout-icon-badge {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.16);
+}
+
+.logout-modal-desc strong {
+  color: var(--text-white);
+}
+
+.logout-modal-actions {
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.btn-danger-glass {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fecaca;
+  font-weight: 600;
+}
+
+.btn-danger-glass:hover {
+  background: rgba(239, 68, 68, 0.36);
+  border-color: #f87171;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
 /* ==========================================================================
    RESPONSIVIDAD (TABLET & MOBILE — OPTIMIZADO PARA TIKTOK / SMARTPHONES)
    ========================================================================== */

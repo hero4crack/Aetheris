@@ -69,6 +69,13 @@ export class AetherisAuthManager {
     this.mobileUserBox = document.getElementById('mobile-user-box');
     this.mobileUserName = document.getElementById('mobile-user-name');
     this.mobileLogoutBtn = document.getElementById('mobile-logout-btn');
+
+    // Modal de confirmación de cierre de sesión
+    this.logoutModal = document.getElementById('logout-modal');
+    this.logoutModalClose = document.getElementById('logout-modal-close');
+    this.logoutCancelBtn = document.getElementById('logout-cancel-btn');
+    this.logoutConfirmBtn = document.getElementById('logout-confirm-btn');
+    this.logoutUserEmail = document.getElementById('logout-user-email');
   }
 
   bindUiEvents() {
@@ -90,6 +97,9 @@ export class AetherisAuthManager {
       if (e.key === 'Escape' && this.modal && !this.modal.hasAttribute('hidden')) {
         this.closeModal();
       }
+      if (e.key === 'Escape' && this.logoutModal && !this.logoutModal.hasAttribute('hidden')) {
+        this.closeLogoutModal();
+      }
     });
 
     this.tabButtons.forEach((tab) => {
@@ -107,8 +117,21 @@ export class AetherisAuthManager {
 
     this.forgotBtn?.addEventListener('click', () => this.handlePasswordReset());
 
-    this.logoutBtn?.addEventListener('click', () => this.signOutUser());
-    this.mobileLogoutBtn?.addEventListener('click', () => this.signOutUser());
+    this.logoutBtn?.addEventListener('click', () => this.openLogoutModal());
+    this.mobileLogoutBtn?.addEventListener('click', () => {
+      const mobileDrawer = document.getElementById('mobile-drawer');
+      const navToggle = document.getElementById('nav-toggle');
+      mobileDrawer?.setAttribute('hidden', '');
+      navToggle?.setAttribute('aria-expanded', 'false');
+      this.openLogoutModal();
+    });
+
+    this.logoutModalClose?.addEventListener('click', () => this.closeLogoutModal());
+    this.logoutCancelBtn?.addEventListener('click', () => this.closeLogoutModal());
+    this.logoutModal?.addEventListener('click', (e) => {
+      if (e.target === this.logoutModal) this.closeLogoutModal();
+    });
+    this.logoutConfirmBtn?.addEventListener('click', () => this.signOutUser());
   }
 
   async initFirebase() {
@@ -338,13 +361,31 @@ export class AetherisAuthManager {
     }
   }
 
+  openLogoutModal() {
+    if (!this.logoutModal) return;
+    if (this.logoutUserEmail) {
+      this.logoutUserEmail.textContent =
+        this.currentUser?.email || this.currentUser?.displayName || 'tu cuenta';
+    }
+    this.logoutModal.removeAttribute('hidden');
+  }
+
+  closeLogoutModal() {
+    if (!this.logoutModal) return;
+    this.logoutModal.setAttribute('hidden', '');
+  }
+
   async signOutUser() {
     if (!this.auth || !this.firebaseAuthMod) return;
+    if (this.logoutConfirmBtn) this.logoutConfirmBtn.disabled = true;
     try {
       this.pendingAction = null;
       await this.firebaseAuthMod.signOut(this.auth);
+      this.closeLogoutModal();
     } catch (err) {
       console.error('Error al cerrar sesión:', err);
+    } finally {
+      if (this.logoutConfirmBtn) this.logoutConfirmBtn.disabled = false;
     }
   }
 
