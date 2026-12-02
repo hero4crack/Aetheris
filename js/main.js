@@ -1,6 +1,7 @@
 import { AetherisScene3D } from './scene3d.js';
 import { ProjectConfigurator, buildDirectWhatsAppUrl } from './configurator.js';
 import { AetherisAuthManager } from './auth.js';
+import { AetherisDemoViewer } from './demo.js';
 
 /**
  * Especificaciones técnicas detalladas para los modales de Soluciones Base.
@@ -71,6 +72,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 2. Inicializar Configurador de Proyectos (exige sesión al finalizar pedido)
   const configurator = new ProjectConfigurator('project-configurator', authManager);
+
+  // 2b. Inicializar Visor de Demos Interactivas (Sandbox Seguro)
+  new AetherisDemoViewer((baseValue) => {
+    configurator.selectBaseSolution(baseValue);
+    travelToStation('configurador');
+  });
 
   // 3. Configurar enlaces directos a WhatsApp Ejecutivo
   const directWaUrl = buildDirectWhatsAppUrl();

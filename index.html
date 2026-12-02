@@ -62,7 +62,7 @@
 
       <nav class="nav-links" id="nav-links" aria-label="Navegación principal">
         <a href="#inicio" class="nav-link active" data-section="inicio">Inicio</a>
-        <a href="#soluciones" class="nav-link" data-section="soluciones">Soluciones Base</a>
+        <a href="#soluciones" class="nav-link" data-section="soluciones">Paquetes</a>
         <a href="#configurador" class="nav-link" data-section="configurador">Configurador</a>
         <a href="#ingenieria" class="nav-link" data-section="ingenieria">Ingeniería</a>
       </nav>
@@ -91,7 +91,7 @@
     <!-- Menú móvil -->
     <div class="mobile-drawer" id="mobile-drawer" hidden>
       <a href="#inicio" class="mobile-link">Inicio</a>
-      <a href="#soluciones" class="mobile-link">Soluciones Base</a>
+      <a href="#soluciones" class="mobile-link">Paquetes de Software</a>
       <a href="#configurador" class="mobile-link">Configurador</a>
       <a href="#ingenieria" class="mobile-link">Ingeniería</a>
       <button type="button" class="btn btn-outline btn-full" id="mobile-auth-btn">Acceder con Google / Correo</button>
@@ -129,7 +129,7 @@
               <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </a>
-          <a href="#soluciones" class="btn btn-outline btn-lg">Explorar Soluciones Base</a>
+          <a href="#soluciones" class="btn btn-outline btn-lg">Explorar Paquetes</a>
         </div>
 
         <div class="hero-metrics glass-bar" role="list" aria-label="Indicadores de respaldo">
@@ -152,25 +152,49 @@
     </section>
 
     <!-- =========================================================
-         SECCIÓN 2: CATÁLOGO DE SOLUCIONES BASE (#soluciones)
+         SECCIÓN 2: PAQUETES DE SOFTWARE EMPRESARIAL (#soluciones)
          ========================================================= -->
-    <section id="soluciones" class="section" data-scene-state="soluciones" data-station-label="02 · SOLUCIONES BASE">
+    <section id="soluciones" class="section" data-scene-state="soluciones" data-station-label="02 · PAQUETES">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow">ARQUITECTURAS LISTAS PARA DESPLIEGUE</span>
-          <h2 class="section-title">Catálogo de Soluciones Base</h2>
+          <span class="section-eyebrow">SISTEMAS LISTOS PARA IMPLEMENTACIÓN</span>
+          <h2 class="section-title">Paquetes de Software Empresarial</h2>
           <p class="section-desc">
-            Sistemas empresariales reales en producción, diseñados para adaptarse a la identidad, reglas fiscales y flujo operativo de tu organización en tiempo récord.
+            Plataformas probadas en producción con vista previa interactiva en entorno seguro, listas para adaptarse a la identidad y flujo operativo de tu empresa.
           </p>
         </div>
 
         <div class="solutions-grid">
-          <!-- Tarjeta 1 -->
+          <!-- Paquete 1 -->
           <article class="glass-card solution-card">
             <div class="card-top">
-              <span class="tag tag-lime">SISTEMA PROBADO</span>
+              <span class="tag tag-lime">PAQUETE PROBADO</span>
               <span class="card-index">SYS-01</span>
             </div>
+
+            <button type="button" class="package-dashboard-preview js-open-demo" data-system="contable" aria-label="Abrir demo interactiva de Suite Contable">
+              <div class="preview-topbar">
+                <span class="preview-dots"><i></i><i></i><i></i></span>
+                <span class="preview-url">app.aetheris-systems/contable</span>
+                <span class="preview-pill">DEMO EN VIVO</span>
+              </div>
+              <div class="preview-body">
+                <div class="preview-kpis">
+                  <div class="preview-kpi"><span>FACTURACIÓN</span><strong>$48,920</strong></div>
+                  <div class="preview-kpi"><span>IVA / ISLR</span><strong class="is-lime">Al día</strong></div>
+                  <div class="preview-kpi"><span>EMPRESAS</span><strong>12</strong></div>
+                </div>
+                <div class="preview-bars" aria-hidden="true">
+                  <span style="height: 44%"></span>
+                  <span style="height: 68%"></span>
+                  <span style="height: 56%"></span>
+                  <span style="height: 88%" class="is-highlight"></span>
+                  <span style="height: 74%"></span>
+                  <span style="height: 94%" class="is-highlight"></span>
+                </div>
+              </div>
+            </button>
+
             <h3 class="card-title">Suite Contable &amp; Fiscal Multi-Empresa</h3>
             <p class="card-desc">
               Plataforma integral para firmas contables y grupos empresariales. Gestión multi-empresa con branding propio por cliente.
@@ -182,21 +206,43 @@
                 <li>Libros Legales de Compra y Venta</li>
                 <li>Retenciones de IVA e ISLR</li>
                 <li>Gestión de Nómina y Recibos de Pago</li>
-                <li>Conciliación Bancaria y generación automática de reportes en PDF</li>
+                <li>Conciliación Bancaria y reportes PDF</li>
               </ul>
             </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-outline js-open-modal" data-system="contable">Ver Especificaciones</button>
-              <button type="button" class="btn btn-lime js-use-base" data-base-value="Suite Contable & Fiscal Multi-Empresa">Usar esta Base</button>
+            <div class="card-actions-triple">
+              <button type="button" class="btn btn-demo js-open-demo" data-system="contable">Ver Demo Interactiva</button>
+              <button type="button" class="btn btn-outline js-open-modal" data-system="contable">Especificaciones</button>
+              <button type="button" class="btn btn-lime js-use-base" data-base-value="Suite Contable & Fiscal Multi-Empresa">Solicitar Paquete</button>
             </div>
           </article>
 
-          <!-- Tarjeta 2 -->
+          <!-- Paquete 2 -->
           <article class="glass-card solution-card">
             <div class="card-top">
               <span class="tag tag-cobalt">ALTO CONTROL</span>
               <span class="card-index">SYS-02</span>
             </div>
+
+            <button type="button" class="package-dashboard-preview js-open-demo" data-system="administrativo" aria-label="Abrir demo interactiva de Sistema Administrativo">
+              <div class="preview-topbar">
+                <span class="preview-dots"><i></i><i></i><i></i></span>
+                <span class="preview-url">app.aetheris-systems/erp-stock</span>
+                <span class="preview-pill">DEMO EN VIVO</span>
+              </div>
+              <div class="preview-body">
+                <div class="preview-kpis">
+                  <div class="preview-kpi"><span>SKUs ACTIVOS</span><strong>1,480</strong></div>
+                  <div class="preview-kpi"><span>EXACTITUD</span><strong class="is-lime">99.4%</strong></div>
+                  <div class="preview-kpi"><span>ALMACENES</span><strong>03</strong></div>
+                </div>
+                <div class="preview-rows" aria-hidden="true">
+                  <div class="preview-row"><span>INV-1042 · Servidor Rack</span><i class="is-ok"></i></div>
+                  <div class="preview-row"><span>INV-2088 · Switch 24P</span><i class="is-ok"></i></div>
+                  <div class="preview-row"><span>INV-3115 · UPS 3000VA</span><i class="is-warn"></i></div>
+                </div>
+              </div>
+            </button>
+
             <h3 class="card-title">Sistema Administrativo, Presupuestario &amp; Control de Inventario</h3>
             <p class="card-desc">
               Infraestructura para el control operativo, financiero y de stock en tiempo real para comercios, distribuidoras e instituciones.
@@ -211,18 +257,43 @@
                 <li>Auditoría de movimientos</li>
               </ul>
             </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-outline js-open-modal" data-system="administrativo">Ver Especificaciones</button>
-              <button type="button" class="btn btn-lime js-use-base" data-base-value="Sistema Administrativo & Inventario">Usar esta Base</button>
+            <div class="card-actions-triple">
+              <button type="button" class="btn btn-demo js-open-demo" data-system="administrativo">Ver Demo Interactiva</button>
+              <button type="button" class="btn btn-outline js-open-modal" data-system="administrativo">Especificaciones</button>
+              <button type="button" class="btn btn-lime js-use-base" data-base-value="Sistema Administrativo & Inventario">Solicitar Paquete</button>
             </div>
           </article>
 
-          <!-- Tarjeta 3 -->
+          <!-- Paquete 3 -->
           <article class="glass-card solution-card">
             <div class="card-top">
               <span class="tag tag-cobalt">VENTAS &amp; OPERACIÓN</span>
               <span class="card-index">SYS-03</span>
             </div>
+
+            <button type="button" class="package-dashboard-preview js-open-demo" data-system="comercial" aria-label="Abrir demo interactiva de Plataforma Comercial">
+              <div class="preview-topbar">
+                <span class="preview-dots"><i></i><i></i><i></i></span>
+                <span class="preview-url">app.aetheris-systems/comercial</span>
+                <span class="preview-pill">DEMO EN VIVO</span>
+              </div>
+              <div class="preview-body">
+                <div class="preview-kpis">
+                  <div class="preview-kpi"><span>VENTAS MES</span><strong>$28,450</strong></div>
+                  <div class="preview-kpi"><span>PEDIDOS HOY</span><strong class="is-lime">+38</strong></div>
+                  <div class="preview-kpi"><span>CONVERSIÓN</span><strong>41.8%</strong></div>
+                </div>
+                <div class="preview-bars" aria-hidden="true">
+                  <span style="height: 38%"></span>
+                  <span style="height: 55%"></span>
+                  <span style="height: 78%" class="is-highlight"></span>
+                  <span style="height: 64%"></span>
+                  <span style="height: 86%" class="is-highlight"></span>
+                  <span style="height: 98%" class="is-highlight"></span>
+                </div>
+              </div>
+            </button>
+
             <h3 class="card-title">Plataforma Comercial, Catálogo Digital &amp; Automatización de Pedidos</h3>
             <p class="card-desc">
               Ecosistema web conectado a base de datos en la nube para automatizar la recepción de órdenes y gestión de cartera de clientes.
@@ -236,9 +307,10 @@
                 <li>Panel administrativo de despacho y estadísticas de ventas</li>
               </ul>
             </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-outline js-open-modal" data-system="comercial">Ver Especificaciones</button>
-              <button type="button" class="btn btn-lime js-use-base" data-base-value="Plataforma Comercial & Pedidos">Usar esta Base</button>
+            <div class="card-actions-triple">
+              <button type="button" class="btn btn-demo js-open-demo" data-system="comercial">Ver Demo Interactiva</button>
+              <button type="button" class="btn btn-outline js-open-modal" data-system="comercial">Especificaciones</button>
+              <button type="button" class="btn btn-lime js-use-base" data-base-value="Plataforma Comercial & Pedidos">Solicitar Paquete</button>
             </div>
           </article>
         </div>
@@ -791,6 +863,44 @@
       <div class="modal-actions logout-modal-actions">
         <button type="button" class="btn btn-outline" id="logout-cancel-btn">Mantener sesión</button>
         <button type="button" class="btn btn-danger-glass" id="logout-confirm-btn">Sí, cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE DEMO INTERACTIVA EN SANDBOX SEGURO
+       ========================================================= -->
+  <div class="modal-backdrop" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-title" hidden>
+    <div class="modal-dialog glass-card demo-modal-dialog">
+      <button type="button" class="modal-close" id="demo-close" aria-label="Cerrar demo">&times;</button>
+
+      <div class="demo-header">
+        <div>
+          <span class="tag tag-lime" id="demo-badge">DEMO SANDBOX</span>
+          <h3 class="modal-title" id="demo-title">Sistema Empresarial</h3>
+          <p class="demo-company-line" id="demo-company"></p>
+        </div>
+        <span class="demo-security-pill">ENTORNO AISLADO · DATOS SIMULADOS</span>
+      </div>
+
+      <div class="demo-tabs" id="demo-tabs" role="tablist" aria-label="Vistas del sistema demo"></div>
+
+      <div class="demo-stage">
+        <div class="demo-kpis" id="demo-kpis"></div>
+        <div class="demo-table-card">
+          <div class="demo-table-title" id="demo-table-title">Registros</div>
+          <div class="demo-table-scroll">
+            <table class="demo-table">
+              <thead id="demo-thead"></thead>
+              <tbody id="demo-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="demo-dismiss">Cerrar Demo</button>
+        <button type="button" class="btn btn-lime" id="demo-select-package">Solicitar este Paquete</button>
       </div>
     </div>
   </div>
