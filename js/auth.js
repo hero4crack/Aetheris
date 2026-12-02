@@ -176,6 +176,15 @@ export class AetherisAuthManager {
     return this.currentUser;
   }
 
+  getDbContext() {
+    if (!this.db || !this.firestoreMod || !this.currentUser) return null;
+    return {
+      db: this.db,
+      firestoreMod: this.firestoreMod,
+      user: this.currentUser
+    };
+  }
+
   requireAuthForOrder(onAuthenticated) {
     if (this.currentUser) {
       onAuthenticated(this.currentUser);

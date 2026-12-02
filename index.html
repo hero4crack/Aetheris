@@ -72,6 +72,7 @@
         <div class="user-chip" id="user-chip" hidden>
           <span class="user-avatar" id="user-avatar" aria-hidden="true">C</span>
           <span class="user-display-name" id="user-display-name">Cliente</span>
+          <button type="button" class="user-portal-btn" id="open-portal-btn" title="Ver avances de mi proyecto">Avances</button>
           <button type="button" class="user-logout-btn" id="logout-btn" title="Cerrar sesión" aria-label="Cerrar sesión">Salir</button>
         </div>
         <a href="#configurador" class="btn btn-lime btn-sm">Cotizar Proyecto</a>
@@ -97,7 +98,10 @@
       <button type="button" class="btn btn-outline btn-full" id="mobile-auth-btn">Acceder con Google / Correo</button>
       <div class="mobile-user-box" id="mobile-user-box" hidden>
         <span class="mobile-user-label">Sesión: <strong id="mobile-user-name">Cliente</strong></span>
-        <button type="button" class="btn btn-outline btn-sm" id="mobile-logout-btn">Cerrar sesión</button>
+        <div class="mobile-user-actions">
+          <button type="button" class="btn btn-demo btn-sm" id="mobile-portal-btn">Avances</button>
+          <button type="button" class="btn btn-outline btn-sm" id="mobile-logout-btn">Salir</button>
+        </div>
       </div>
       <a href="#configurador" class="btn btn-lime btn-full">Cotizar Proyecto</a>
     </div>
@@ -901,6 +905,28 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-outline" id="demo-dismiss">Cerrar Demo</button>
         <button type="button" class="btn btn-lime" id="demo-select-package">Solicitar este Paquete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL PORTAL DE AVANCES DEL CLIENTE (GITHUB -> FIRESTORE)
+       ========================================================= -->
+  <div class="modal-backdrop" id="portal-modal" role="dialog" aria-modal="true" aria-labelledby="portal-modal-title" hidden>
+    <div class="modal-dialog glass-card portal-modal-dialog">
+      <button type="button" class="modal-close" id="portal-close" aria-label="Cerrar portal">&times;</button>
+      <div class="demo-header">
+        <div>
+          <span class="tag tag-lime">PORTAL DE SEGUIMIENTO EN VIVO</span>
+          <h3 class="modal-title" id="portal-modal-title">Avances de tu Proyecto</h3>
+          <p class="demo-company-line">Cuenta conectada: <strong id="portal-client-email"></strong></p>
+        </div>
+      </div>
+
+      <div id="portal-body" class="portal-body"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="portal-dismiss">Cerrar</button>
       </div>
     </div>
   </div>
