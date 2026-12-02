@@ -17,9 +17,11 @@ export function buildDirectWhatsAppUrl(
  * Controlador del Constructor Interactivo de Proyectos (4 pasos).
  */
 export class ProjectConfigurator {
-  constructor(formId = 'project-configurator') {
+  constructor(formId = 'project-configurator', authManager = null) {
     this.form = document.getElementById(formId);
     if (!this.form) return;
+
+    this.authManager = authManager;
 
     this.currentStep = 1;
     this.steps = Array.from(this.form.querySelectorAll('.config-step'));
@@ -291,23 +293,46 @@ export class ProjectConfigurator {
     const modulesText =
       modules.length > 0 ? modules.map((m) => `  • ${m}`).join('\n') : '  • Configuración estándar del sistema';
 
-    const message = [
-      '*SOLICITUD DE COTIZACIÓN FORMAL — AETHERIS SYSTEMS*',
-      '',
-      `*Modalidad:* ${modality.value}`,
-      '*Módulos adicionales:*',
-      modulesText,
-      `*Plazo de entrega:* ${timeline.value} (${timeline.dataset.surcharge})`,
-      `*Esquema de pago aceptado:* ${payment.value}`,
-      `*Requerimientos / Notas:* ${description || 'Sin observaciones adicionales.'}`,
-      '',
-      'Solicito evaluación técnica y propuesta formal de arquitectura.'
-    ].join('\n');
+    const finalizeOrder = async (user) => {
+      const clientName = user?.displayName || user?.email?.split('@')[0] || 'Cliente';
+      const clientEmail = user?.email || '';
 
-    const url = buildDirectWhatsAppUrl(message);
-    const popup = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!popup) {
-      window.location.href = url;
+      if (this.authManager) {
+        await this.authManager.saveOrderToFirestore({
+          modality: modality.value,
+          modules,
+          timeline: timeline.value,
+          surcharge: timeline.dataset.surcharge || '',
+          paymentPlan: payment.value,
+          description: description || ''
+        });
+      }
+
+      const message = [
+        '*SOLICITUD DE COTIZACIÓN FORMAL — AETHERIS SYSTEMS*',
+        '',
+        `*Cliente:* ${clientName}${clientEmail ? ` (${clientEmail})` : ''}`,
+        `*Modalidad:* ${modality.value}`,
+        '*Módulos adicionales:*',
+        modulesText,
+        `*Plazo de entrega:* ${timeline.value} (${timeline.dataset.surcharge})`,
+        `*Esquema de pago aceptado:* ${payment.value}`,
+        `*Requerimientos / Notas:* ${description || 'Sin observaciones adicionales.'}`,
+        '',
+        'Solicito evaluación técnica y propuesta formal de arquitectura.'
+      ].join('\n');
+
+      const url = buildDirectWhatsAppUrl(message);
+      const popup = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!popup) {
+        window.location.href = url;
+      }
+    };
+
+    if (this.authManager) {
+      this.authManager.requireAuthForOrder(finalizeOrder);
+    } else {
+      finalizeOrder(null);
     }
   }
 }

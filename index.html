@@ -68,6 +68,12 @@
       </nav>
 
       <div class="nav-actions">
+        <button type="button" class="btn btn-outline btn-sm btn-auth" id="open-auth-btn">Acceder</button>
+        <div class="user-chip" id="user-chip" hidden>
+          <span class="user-avatar" id="user-avatar" aria-hidden="true">C</span>
+          <span class="user-display-name" id="user-display-name">Cliente</span>
+          <button type="button" class="user-logout-btn" id="logout-btn" title="Cerrar sesión" aria-label="Cerrar sesión">Salir</button>
+        </div>
         <a href="#configurador" class="btn btn-lime btn-sm">Cotizar Proyecto</a>
         <a href="#" class="btn-icon-wa js-whatsapp-direct" aria-label="Contactar por WhatsApp" title="WhatsApp Directo">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -88,6 +94,11 @@
       <a href="#soluciones" class="mobile-link">Soluciones Base</a>
       <a href="#configurador" class="mobile-link">Configurador</a>
       <a href="#ingenieria" class="mobile-link">Ingeniería</a>
+      <button type="button" class="btn btn-outline btn-full" id="mobile-auth-btn">Acceder con Google / Correo</button>
+      <div class="mobile-user-box" id="mobile-user-box" hidden>
+        <span class="mobile-user-label">Sesión: <strong id="mobile-user-name">Cliente</strong></span>
+        <button type="button" class="btn btn-outline btn-sm" id="mobile-logout-btn">Cerrar sesión</button>
+      </div>
       <a href="#configurador" class="btn btn-lime btn-full">Cotizar Proyecto</a>
     </div>
   </header>
@@ -694,6 +705,65 @@
         <button type="button" class="btn btn-outline" id="modal-dismiss">Cerrar</button>
         <button type="button" class="btn btn-lime" id="modal-select-base">Usar esta Base en el Configurador</button>
       </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE AUTENTICACIÓN CORPORATIVA (GOOGLE & CORREO)
+       ========================================================= -->
+  <div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+    <div class="modal-dialog glass-card auth-modal-dialog">
+      <button type="button" class="modal-close" id="auth-modal-close" aria-label="Cerrar acceso">&times;</button>
+
+      <span class="tag tag-lime">PORTAL DE CLIENTES · AETHERIS SYSTEMS</span>
+      <h3 class="modal-title" id="auth-modal-title">Accede a tu Cuenta</h3>
+      <p class="modal-desc">
+        Identifícate para registrar y finalizar tus solicitudes de sistemas empresariales.
+      </p>
+
+      <div class="auth-context-notice" id="auth-context-notice" hidden></div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Modo de autenticación">
+        <button type="button" class="auth-tab is-active" data-auth-tab="login">Iniciar Sesión</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Crear Cuenta</button>
+      </div>
+
+      <button type="button" class="btn btn-google btn-full" id="auth-google-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.04l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.48 0-.72-.06-1.41-.19-2.08H12z" />
+          <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.47l-3.3-2.56c-.91.61-2.08.97-3.45.97-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64C4.57 19.72 8.01 22 12 22z" />
+          <path fill="#4A90E2" d="M6.3 13.74c-.2-.61-.32-1.26-.32-1.94s.12-1.33.32-1.94V7.22H2.89A9.96 9.96 0 0 0 2 11.8c0 1.61.38 3.13 1.09 4.58l3.21-2.64z" />
+          <path fill="#FBBC05" d="M12 5.66c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 2.64 14.74 1.8 12 1.8 8.01 1.8 4.57 4.08 2.89 7.42l3.41 2.44c.8-2.41 3.05-4.2 5.7-4.2z" />
+        </svg>
+        <span>Continuar con Google</span>
+      </button>
+
+      <div class="auth-divider"><span>o con tu correo electrónico</span></div>
+
+      <div class="auth-status-banner" id="auth-status-banner" role="alert" hidden></div>
+
+      <form id="auth-email-form" class="auth-form" novalidate>
+        <div class="auth-field" id="auth-name-group" hidden>
+          <label for="auth-name">Nombre completo o empresa</label>
+          <input type="text" id="auth-name" autocomplete="name" placeholder="Ej. Carlos Mendoza / Grupo Alpha" />
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-email">Correo electrónico</label>
+          <input type="email" id="auth-email" autocomplete="email" placeholder="nombre@empresa.com" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-password">Contraseña</label>
+          <input type="password" id="auth-password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" required />
+        </div>
+
+        <div class="auth-form-meta">
+          <button type="button" class="auth-forgot-link" id="auth-forgot-btn">¿Olvidaste tu contraseña?</button>
+        </div>
+
+        <button type="submit" class="btn btn-lime btn-full" id="auth-submit-btn">Iniciar Sesión</button>
+      </form>
     </div>
   </div>
 

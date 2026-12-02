@@ -1,5 +1,6 @@
 import { AetherisScene3D } from './scene3d.js';
 import { ProjectConfigurator, buildDirectWhatsAppUrl } from './configurator.js';
+import { AetherisAuthManager } from './auth.js';
 
 /**
  * Especificaciones técnicas detalladas para los modales de Soluciones Base.
@@ -64,11 +65,12 @@ const SYSTEM_SPECS = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Inicializar Motor 3D de Viaje Espacial
+  // 1. Inicializar Motor 3D de Viaje Espacial y Autenticación
   const scene3D = new AetherisScene3D('bg-canvas');
+  const authManager = new AetherisAuthManager();
 
-  // 2. Inicializar Configurador de Proyectos
-  const configurator = new ProjectConfigurator('project-configurator');
+  // 2. Inicializar Configurador de Proyectos (exige sesión al finalizar pedido)
+  const configurator = new ProjectConfigurator('project-configurator', authManager);
 
   // 3. Configurar enlaces directos a WhatsApp Ejecutivo
   const directWaUrl = buildDirectWhatsAppUrl();
