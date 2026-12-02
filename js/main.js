@@ -1,0 +1,294 @@
+import { AetherisScene3D } from './scene3d.js';
+import { ProjectConfigurator, buildDirectWhatsAppUrl } from './configurator.js';
+
+/**
+ * Especificaciones técnicas detalladas para los modales de Soluciones Base.
+ */
+const SYSTEM_SPECS = {
+  contable: {
+    tag: 'SISTEMA PROBADO · SYS-01',
+    title: 'Suite Contable & Fiscal Multi-Empresa',
+    baseValue: 'Suite Contable & Fiscal Multi-Empresa',
+    desc: 'Plataforma integral diseñada para firmas contables y grupos empresariales. Aislamiento lógico multi-empresa con branding propio por cliente.',
+    modules: [
+      'Plan de cuentas parametrizable por empresa y ejercicio fiscal',
+      'Libros Legales de Compra y Venta exportables',
+      'Cálculo y emisión de retenciones de IVA e ISLR',
+      'Gestión de Nómina y Recibos de Pago automatizados',
+      'Conciliación Bancaria y reportes financieros en PDF'
+    ],
+    specs: [
+      'Arquitectura: Multi-tenant con aislamiento de datos por compañía',
+      'Base de datos: Relacional ACID con auditoría de asientos',
+      'Seguridad: Cifrado de credenciales y roles por contador/cliente',
+      'Despliegue: Nube privada o servidor dedicado On-Premise'
+    ]
+  },
+  administrativo: {
+    tag: 'ALTO CONTROL · SYS-02',
+    title: 'Sistema Administrativo, Presupuestario & Control de Inventario',
+    baseValue: 'Sistema Administrativo & Inventario',
+    desc: 'Infraestructura operativa y financiera en tiempo real para comercios, distribuidoras e instituciones con control estricto de presupuesto y stock.',
+    modules: [
+      'Flujo completo de compromisos, causación y órdenes de pago',
+      'Control de inventario multi-almacén y transferencias',
+      'Facturación, notas de crédito y cuentas por cobrar/pagar',
+      'Roles y permisos granulares por departamento',
+      'Bitácora inmutable de auditoría de movimientos'
+    ],
+    specs: [
+      'Arquitectura: Modular orientada a trazabilidad financiera',
+      'Integridad: Bloqueos transaccionales para evitar descuadres de stock',
+      'Reportes: Exportación ejecutiva en PDF y Excel estructurado',
+      'Despliegue: Alta disponibilidad en nube o red corporativa'
+    ]
+  },
+  comercial: {
+    tag: 'VENTAS & OPERACIÓN · SYS-03',
+    title: 'Plataforma Comercial, Catálogo Digital & Automatización de Pedidos',
+    baseValue: 'Plataforma Comercial & Pedidos',
+    desc: 'Ecosistema web conectado a base de datos en la nube para automatizar la captura de órdenes B2B/B2C y centralizar el despacho.',
+    modules: [
+      'Catálogo dinámico autoadministrable con variantes y precios',
+      'Carrito inteligente y cálculo automático de totales e impuestos',
+      'Envío estructurado de pedidos directo a WhatsApp',
+      'Panel administrativo de despacho, clientes y métricas de venta'
+    ],
+    specs: [
+      'Arquitectura: Frontend ultrarrápido optimizado para tráfico móvil',
+      'Sincronización: Actualización instantánea de disponibilidad y precios',
+      'Automatización: Generación de órdenes listas para cierre comercial',
+      'Despliegue: CDN global + base de datos en la nube'
+    ]
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Inicializar Motor 3D de Viaje Espacial
+  const scene3D = new AetherisScene3D('bg-canvas');
+
+  // 2. Inicializar Configurador de Proyectos
+  const configurator = new ProjectConfigurator('project-configurator');
+
+  // 3. Configurar enlaces directos a WhatsApp Ejecutivo
+  const directWaUrl = buildDirectWhatsAppUrl();
+  document.querySelectorAll('.js-whatsapp-direct').forEach((link) => {
+    link.setAttribute('href', directWaUrl);
+    link.setAttribute('target', '_blank');
+    link.setAttribute('rel', 'noopener noreferrer');
+  });
+
+  // 4. Sistema de Navegación Espacial 3D (estaciones más lejanas para mayor sensación de viaje "fummm")
+  const STATION_COORDS = {
+    inicio: { x: 0, y: 0, z: 0, rotX: 0, rotY: 0 },
+    soluciones: { x: -1750, y: -1020, z: -2300, rotX: 16, rotY: -28 },   // Lejos diagonal sup. izq.
+    configurador: { x: 1850, y: 1120, z: -4100, rotX: -18, rotY: 28 },   // Lejos diagonal inf. der.
+    ingenieria: { x: 1650, y: -1150, z: -5800, rotX: 20, rotY: 24 },    // Lejos diagonal sup. der.
+    contacto: { x: -1620, y: 980, z: -7400, rotX: -16, rotY: -24 }       // Lejos diagonal inf. izq.
+  };
+
+  const stationIds = Object.keys(STATION_COORDS);
+  const sections = stationIds.map((id) => document.getElementById(id)).filter(Boolean);
+  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  const hudDots = Array.from(document.querySelectorAll('.hud-dot'));
+  const hudLabel = document.getElementById('hud-label');
+  const navbar = document.getElementById('navbar');
+
+  let currentStation = 'inicio';
+
+  /**
+   * Posiciona todas las estaciones en el espacio 3D relativo a la cámara actual.
+   * Las demás secciones quedan visibles a lo lejos arriba, abajo y en diagonales.
+   */
+  const renderSpatialLayout = (activeId) => {
+    const cam = STATION_COORDS[activeId];
+    if (!cam) return;
+
+    sections.forEach((sec) => {
+      const id = sec.id;
+      const pos = STATION_COORDS[id];
+      const relX = pos.x - cam.x;
+      const relY = pos.y - cam.y;
+      const relZ = pos.z - cam.z;
+      const relRotX = pos.rotX - cam.rotX;
+      const relRotY = pos.rotY - cam.rotY;
+
+      if (id === activeId) {
+        sec.classList.add('is-active');
+        sec.scrollTop = 0;
+        sec.style.transform = 'translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)';
+        sec.style.opacity = '1';
+        sec.style.filter = 'blur(0px)';
+        sec.style.zIndex = '5';
+      } else {
+        sec.classList.remove('is-active');
+        sec.style.zIndex = relZ < 0 ? '2' : '1';
+
+        if (relZ > 150) {
+          // Estación que ya quedó detrás de la cámara
+          sec.style.transform = `translate3d(${relX * 0.85}px, ${relY * 0.85}px, 950px) rotateX(${relRotX}deg) rotateY(${relRotY}deg) scale(1.28)`;
+          sec.style.opacity = '0';
+          sec.style.filter = 'blur(12px)';
+        } else {
+          // Estación visible flotando más lejos en el espacio 3D
+          const distFactor = Math.min(1, Math.abs(relZ) / 6200);
+          const scale = Math.max(0.22, 0.56 - distFactor * 0.3);
+          const opacity = Math.max(0.06, 0.28 - distFactor * 0.2);
+          const blurPx = (2.4 + distFactor * 4.2).toFixed(1);
+
+          sec.style.transform = `translate3d(${relX * 0.55}px, ${relY * 0.55}px, ${relZ * 0.52}px) rotateX(${relRotX}deg) rotateY(${relRotY}deg) scale(${scale.toFixed(2)})`;
+          sec.style.opacity = opacity.toFixed(2);
+          sec.style.filter = `blur(${blurPx}px)`;
+        }
+      }
+    });
+  };
+
+  const travelToStation = (targetId) => {
+    if (!STATION_COORDS[targetId] || targetId === currentStation) return;
+
+    currentStation = targetId;
+    scene3D?.setState(targetId);
+    renderSpatialLayout(targetId);
+
+    const activeSec = document.getElementById(targetId);
+    navLinks.forEach((link) => {
+      link.classList.toggle('active', link.dataset.section === targetId);
+    });
+    hudDots.forEach((dot) => {
+      dot.classList.toggle('is-active', dot.dataset.target === targetId);
+    });
+    if (hudLabel && activeSec?.dataset.stationLabel) {
+      hudLabel.textContent = activeSec.dataset.stationLabel;
+    }
+    if (navbar) {
+      navbar.classList.toggle('scrolled', targetId !== 'inicio');
+    }
+  };
+
+  // Inicializar posiciones 3D al cargar la página
+  renderSpatialLayout('inicio');
+
+  // Solo viajar al hacer clic en botones o enlaces del menú (sin rueda del ratón)
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#') return;
+      const targetId = href.slice(1);
+      if (STATION_COORDS[targetId]) {
+        e.preventDefault();
+        travelToStation(targetId);
+      }
+    });
+  });
+
+  hudDots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      const targetId = dot.dataset.target;
+      if (targetId) travelToStation(targetId);
+    });
+  });
+
+  // Menú móvil
+  const navToggle = document.getElementById('nav-toggle');
+  const mobileDrawer = document.getElementById('mobile-drawer');
+
+  if (navToggle && mobileDrawer) {
+    navToggle.addEventListener('click', () => {
+      const isHidden = mobileDrawer.hasAttribute('hidden');
+      if (isHidden) {
+        mobileDrawer.removeAttribute('hidden');
+        navToggle.setAttribute('aria-expanded', 'true');
+      } else {
+        mobileDrawer.setAttribute('hidden', '');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    mobileDrawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileDrawer.setAttribute('hidden', '');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  // 5. Botones "Usar esta Base" desde tarjetas de Soluciones Base
+  document.querySelectorAll('.js-use-base').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const baseValue = btn.dataset.baseValue;
+      if (baseValue) {
+        configurator.selectBaseSolution(baseValue);
+        travelToStation('configurador');
+      }
+    });
+  });
+
+  // 6. Modal de Especificaciones Técnicas
+  const modal = document.getElementById('spec-modal');
+  const modalTag = document.getElementById('modal-tag');
+  const modalTitle = document.getElementById('modal-title');
+  const modalDesc = document.getElementById('modal-desc');
+  const modalModules = document.getElementById('modal-modules');
+  const modalSpecs = document.getElementById('modal-specs');
+  const modalClose = document.getElementById('modal-close');
+  const modalDismiss = document.getElementById('modal-dismiss');
+  const modalSelectBase = document.getElementById('modal-select-base');
+
+  let activeBaseValue = null;
+
+  const openModal = (systemKey) => {
+    const data = SYSTEM_SPECS[systemKey];
+    if (!data || !modal) return;
+
+    activeBaseValue = data.baseValue;
+    modalTag.textContent = data.tag;
+    modalTitle.textContent = data.title;
+    modalDesc.textContent = data.desc;
+
+    modalModules.innerHTML = '';
+    data.modules.forEach((item) => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      modalModules.appendChild(li);
+    });
+
+    modalSpecs.innerHTML = '';
+    data.specs.forEach((item) => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      modalSpecs.appendChild(li);
+    });
+
+    modal.removeAttribute('hidden');
+  };
+
+  const closeModal = () => {
+    if (!modal) return;
+    modal.setAttribute('hidden', '');
+  };
+
+  document.querySelectorAll('.js-open-modal').forEach((btn) => {
+    btn.addEventListener('click', () => openModal(btn.dataset.system));
+  });
+
+  modalClose?.addEventListener('click', closeModal);
+  modalDismiss?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hasAttribute('hidden')) {
+      closeModal();
+    }
+  });
+
+  modalSelectBase?.addEventListener('click', () => {
+    if (activeBaseValue) {
+      configurator.selectBaseSolution(activeBaseValue);
+      closeModal();
+      travelToStation('configurador');
+    }
+  });
+});

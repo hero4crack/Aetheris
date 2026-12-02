@@ -1,0 +1,403 @@
+/**
+ * Motor 3D de Viaje Espacial con Cintas de Luz Infinitas & Partículas — Aetheris
+ * Cintas entrelazadas más cerradas que se extienden hasta el infinito con difuminado
+ * exponencial y vuelo de cámara diagonal entre estaciones espaciales.
+ */
+export class AetherisScene3D {
+  constructor(canvasId = 'bg-canvas') {
+    this.canvas = document.getElementById(canvasId);
+    if (!this.canvas) return;
+
+    this.ctx = this.canvas.getContext('2d', { alpha: false });
+    if (!this.ctx) return;
+
+    // Coordenadas espaciales 3D de cada estación (arriba, abajo, izquierda, derecha y diagonales)
+    this.presets = {
+      inicio: {
+        rotY: -0.34,
+        rotX: 0.14,
+        rotZ: -0.18,
+        camX: -40,
+        camY: 10,
+        camZ: 760,
+        waveSpeed: 0.34,
+        twistFactor: 4.8
+      },
+      soluciones: {
+        rotY: -0.68, // Diagonal superior izquierda hacia el infinito
+        rotX: 0.42,
+        rotZ: -0.28,
+        camX: -240,
+        camY: -180,
+        camZ: 880,
+        waveSpeed: 0.3,
+        twistFactor: 4.4
+      },
+      configurador: {
+        rotY: 0.66, // Diagonal inferior derecha hacia el infinito
+        rotX: -0.38,
+        rotZ: 0.26,
+        camX: 240,
+        camY: 185,
+        camZ: 820,
+        waveSpeed: 0.38,
+        twistFactor: 5.4
+      },
+      ingenieria: {
+        rotY: 0.56, // Diagonal superior derecha profunda
+        rotX: 0.44,
+        rotZ: 0.22,
+        camX: 190,
+        camY: -195,
+        camZ: 910,
+        waveSpeed: 0.42,
+        twistFactor: 5.0
+      },
+      contacto: {
+        rotY: -0.52, // Diagonal inferior izquierda serena
+        rotX: -0.34,
+        rotZ: -0.2,
+        camX: -180,
+        camY: 165,
+        camZ: 870,
+        waveSpeed: 0.26,
+        twistFactor: 4.2
+      }
+    };
+
+    this.activeStateName = 'inicio';
+    this.targetState = { ...this.presets.inicio };
+    this.currentState = { ...this.presets.inicio };
+
+    // Impulso de vuelo espacial al viajar entre secciones
+    this.travelImpulse = 0;
+    this.zTravel = 0;
+
+    this.mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    this.fov = 740;
+
+    // 3 cintas más cerradas y densas que se extienden hasta el infinito
+    this.ribbons = [
+      {
+        strands: 54,
+        segments: 125,
+        width: 130,
+        span: 4800,
+        phase: 0.0,
+        freq: 4.2,
+        palette: 'aqua'
+      },
+      {
+        strands: 46,
+        segments: 125,
+        width: 105,
+        span: 4800,
+        phase: 2.2,
+        freq: 3.6,
+        palette: 'mint'
+      },
+      {
+        strands: 36,
+        segments: 125,
+        width: 85,
+        span: 4800,
+        phase: 4.4,
+        freq: 4.8,
+        palette: 'lime'
+      }
+    ];
+
+    // Partículas 3D lentas acompañando el viaje espacial
+    this.particles = [];
+    this.initParticles(170);
+
+    this.resize();
+    this.bindEvents();
+
+    this.lastTime = performance.now();
+    this.elapsed = 0;
+    this.animate(this.lastTime);
+  }
+
+  initParticles(count) {
+    this.particles = [];
+    for (let i = 0; i < count; i++) {
+      this.particles.push({
+        x: (Math.random() - 0.5) * 3200,
+        y: (Math.random() - 0.5) * 1400,
+        z: (Math.random() - 0.5) * 2600,
+        vx: (Math.random() - 0.5) * 8,
+        vy: -3 - Math.random() * 8,
+        vz: 18 + Math.random() * 24,
+        size: 0.9 + Math.random() * 1.8,
+        phase: Math.random() * Math.PI * 2,
+        isLime: Math.random() > 0.72
+      });
+    }
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.canvas.width = Math.floor(this.width * dpr);
+    this.canvas.height = Math.floor(this.height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.cx = this.width * 0.5;
+    this.cy = this.height * 0.5;
+  }
+
+  bindEvents() {
+    window.addEventListener('resize', () => this.resize(), { passive: true });
+
+    window.addEventListener(
+      'mousemove',
+      (e) => {
+        this.mouse.targetX = (e.clientX / Math.max(this.width, 1) - 0.5) * 2;
+        this.mouse.targetY = (e.clientY / Math.max(this.height, 1) - 0.5) * 2;
+      },
+      { passive: true }
+    );
+  }
+
+  /**
+   * Inicia un vuelo 3D hacia la estación seleccionada.
+   */
+  setState(stateName) {
+    const preset = this.presets[stateName];
+    if (!preset) return;
+    if (this.activeStateName !== stateName) {
+      this.activeStateName = stateName;
+      this.targetState = { ...preset };
+      this.travelImpulse = 1.0;
+    }
+  }
+
+  lerpState(dt) {
+    const factor = 1 - Math.exp(-dt * 2.1);
+    for (const key of Object.keys(this.currentState)) {
+      this.currentState[key] +=
+        (this.targetState[key] - this.currentState[key]) * factor;
+    }
+  }
+
+  project(x, y, z, cam) {
+    const dx = x - cam.x;
+    const dy = y - cam.y;
+    const dz = z;
+
+    const cosY = Math.cos(cam.rotY);
+    const sinY = Math.sin(cam.rotY);
+    const x1 = dx * cosY - dz * sinY;
+    const z1 = dx * sinY + dz * cosY;
+
+    const cosX = Math.cos(cam.rotX);
+    const sinX = Math.sin(cam.rotX);
+    const y2 = dy * cosX - z1 * sinX;
+    const z2 = dy * sinX + z1 * cosX;
+
+    const cosZ = Math.cos(cam.rotZ);
+    const sinZ = Math.sin(cam.rotZ);
+    const x3 = x1 * cosZ - y2 * sinZ;
+    const y3 = x1 * sinZ + y2 * cosZ;
+
+    const zFinal = z2 + cam.z;
+    if (zFinal < 50) return null;
+
+    const scale = cam.fov / zFinal;
+    return {
+      x: this.cx + x3 * scale,
+      y: this.cy + y3 * scale,
+      scale,
+      z: zFinal
+    };
+  }
+
+  drawBackground() {
+    const grad = this.ctx.createRadialGradient(
+      this.width * 0.5,
+      this.height * 0.48,
+      20,
+      this.width * 0.5,
+      this.height * 0.5,
+      Math.max(this.width, this.height) * 0.9
+    );
+    grad.addColorStop(0, '#072738');
+    grad.addColorStop(0.45, '#051430');
+    grad.addColorStop(1, '#050D2E');
+    this.ctx.fillStyle = grad;
+    this.ctx.fillRect(0, 0, this.width, this.height);
+  }
+
+  /**
+   * Calcula un punto 3D de la cinta cerrada extendiéndose en diagonal hacia el infinito.
+   */
+  getRibbonPoint(rib, u, v, twistFactor) {
+    // u va de -1 a +1; proyectamos tanto en X como en Z para profundidad infinita
+    const cx = u * rib.span;
+    const cy =
+      Math.sin(u * rib.freq + this.elapsed + rib.phase) * 185 +
+      Math.cos(u * 1.8 - this.elapsed * 0.65 + rib.phase) * 75;
+    const cz =
+      u * 1450 +
+      Math.cos(u * rib.freq * 0.9 + this.elapsed * 0.75 + rib.phase) * 240;
+
+    const twist = u * twistFactor + this.elapsed * 0.55 + rib.phase;
+    const w = rib.width * (0.76 + 0.32 * Math.sin(u * 2.4 + rib.phase));
+
+    return {
+      x: cx + Math.sin(twist * 0.5) * v * (w * 0.22),
+      y: cy + Math.cos(twist) * v * w,
+      z: cz + Math.sin(twist) * v * w
+    };
+  }
+
+  getColorRGB(palette, edgeFactor) {
+    if (palette === 'lime') {
+      return edgeFactor > 0.8 ? '198, 255, 0' : '110, 245, 200';
+    }
+    if (palette === 'mint') {
+      return edgeFactor > 0.8 ? '185, 255, 238' : '46, 230, 197';
+    }
+    return edgeFactor > 0.84 ? '246, 247, 237' : '56, 212, 224';
+  }
+
+  animate(now) {
+    requestAnimationFrame((t) => this.animate(t));
+
+    const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+    this.lastTime = now;
+
+    this.lerpState(dt);
+    const st = this.currentState;
+    this.travelImpulse *= Math.exp(-dt * 2.2);
+    this.elapsed += dt * (st.waveSpeed + this.travelImpulse * 1.45);
+    this.zTravel += dt * (35 + this.travelImpulse * 920);
+
+    this.mouse.x += (this.mouse.targetX - this.mouse.x) * 0.045;
+    this.mouse.y += (this.mouse.targetY - this.mouse.y) * 0.045;
+
+    // Cámara espacial con impulso "fummm" pronunciado durante el viaje entre estaciones
+    const cam = {
+      x: st.camX + this.mouse.x * 55,
+      y: st.camY + this.mouse.y * 35,
+      z: st.camZ - this.travelImpulse * 280,
+      fov: this.fov + this.travelImpulse * 260,
+      rotY: st.rotY + this.mouse.x * 0.08,
+      rotX: st.rotX + this.mouse.y * 0.05,
+      rotZ: st.rotZ + this.travelImpulse * 0.1
+    };
+
+    this.drawBackground();
+
+    this.ctx.save();
+    this.ctx.globalCompositeOperation = 'lighter';
+
+    for (let r = 0; r < this.ribbons.length; r++) {
+      const rib = this.ribbons[r];
+
+      // Aura volumétrica suave en la espina dorsal
+      this.ctx.beginPath();
+      let glowStarted = false;
+      for (let i = 0; i <= rib.segments; i += 2) {
+        const u = (i / rib.segments) * 2 - 1;
+        const pt = this.getRibbonPoint(rib, u, 0, st.twistFactor);
+        const p = this.project(pt.x, pt.y, pt.z, cam);
+        if (!p) {
+          glowStarted = false;
+          continue;
+        }
+        if (!glowStarted) {
+          this.ctx.moveTo(p.x, p.y);
+          glowStarted = true;
+        } else {
+          this.ctx.lineTo(p.x, p.y);
+        }
+      }
+      this.ctx.strokeStyle = 'rgba(46, 230, 197, 0.036)';
+      this.ctx.lineWidth = 30;
+      this.ctx.lineCap = 'round';
+      this.ctx.stroke();
+
+      // Hebras ultrafinas con difuminado exponencial al infinito
+      for (let s = 0; s < rib.strands; s++) {
+        const v = (s / (rib.strands - 1)) * 2 - 1;
+        const edgeFactor = Math.abs(v);
+        const rgb = this.getColorRGB(rib.palette, edgeFactor);
+        const baseAlpha = 0.055 + Math.pow(edgeFactor, 3.0) * 0.24;
+
+        const pts = [];
+        for (let i = 0; i <= rib.segments; i++) {
+          const u = (i / rib.segments) * 2 - 1;
+          const pt = this.getRibbonPoint(rib, u, v, st.twistFactor);
+          const p = this.project(pt.x, pt.y, pt.z, cam);
+          if (!p) {
+            pts.push(null);
+            continue;
+          }
+          const endFade = Math.pow(Math.max(0, 1 - Math.abs(u)), 0.85);
+          const depthFade = Math.exp(-Math.max(0, p.z - 420) * 0.00095);
+          pts.push({
+            x: p.x,
+            y: p.y,
+            alpha: baseAlpha * endFade * depthFade
+          });
+        }
+
+        this.ctx.lineWidth = edgeFactor > 0.88 ? 0.95 : 0.52;
+        const chunk = 5;
+        for (let i = 0; i < pts.length - 1; i += chunk) {
+          const pStart = pts[i];
+          const midIdx = Math.min(i + Math.floor(chunk * 0.5), pts.length - 1);
+          const pMid = pts[midIdx];
+          if (!pStart || !pMid || pMid.alpha < 0.004) continue;
+
+          this.ctx.strokeStyle = `rgba(${rgb}, ${pMid.alpha.toFixed(3)})`;
+          this.ctx.beginPath();
+          this.ctx.moveTo(pStart.x, pStart.y);
+
+          const endIdx = Math.min(i + chunk, pts.length - 1);
+          for (let k = i + 1; k <= endIdx; k++) {
+            if (pts[k]) {
+              this.ctx.lineTo(pts[k].x, pts[k].y);
+            }
+          }
+          this.ctx.stroke();
+        }
+      }
+    }
+
+    // Partículas 3D viajando suavemente hacia la cámara
+    for (let i = 0; i < this.particles.length; i++) {
+      const pt = this.particles[i];
+
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.z -= (pt.vz + this.travelImpulse * 860) * dt;
+
+      if (pt.x > 1600) pt.x = -1600;
+      if (pt.x < -1600) pt.x = 1600;
+      if (pt.y > 700) pt.y = -700;
+      if (pt.y < -700) pt.y = 700;
+      if (pt.z < -650) pt.z = 1400;
+
+      const proj = this.project(pt.x, pt.y, pt.z, cam);
+      if (!proj) continue;
+
+      const twinkle = 0.45 + 0.55 * Math.sin(this.elapsed * 2.0 + pt.phase);
+      const depthFade = Math.exp(-Math.max(0, proj.z - 400) * 0.0012);
+      const alpha = depthFade * twinkle * 0.78;
+      if (alpha < 0.02) continue;
+
+      this.ctx.fillStyle = pt.isLime
+        ? `rgba(198, 255, 0, ${alpha.toFixed(3)})`
+        : `rgba(167, 255, 235, ${alpha.toFixed(3)})`;
+
+      this.ctx.beginPath();
+      this.ctx.arc(proj.x, proj.y, Math.max(0.7, proj.scale * pt.size * 1.3), 0, Math.PI * 2);
+      this.ctx.fill();
+    }
+
+    this.ctx.restore();
+  }
+}
