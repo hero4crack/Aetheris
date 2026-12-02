@@ -62,6 +62,16 @@ export class AetherisScene3D {
         camZ: 870,
         waveSpeed: 0.26,
         twistFactor: 4.2
+      },
+      admin: {
+        rotY: 0.14, // Estación elevada de comando ejecutivo
+        rotX: 0.56,
+        rotZ: 0.08,
+        camX: 0,
+        camY: -250,
+        camZ: 950,
+        waveSpeed: 0.44,
+        twistFactor: 5.8
       }
     };
 

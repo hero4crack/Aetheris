@@ -755,6 +755,109 @@
         </div>
       </footer>
     </section>
+
+    <!-- =========================================================
+         SECCIÓN 6: ESTACIÓN ESPACIAL ADMIN (#admin — SOLO ADMIN)
+         ========================================================= -->
+    <section id="admin" class="section admin-section" data-scene-state="admin" data-station-label="06 · ADMIN" hidden>
+      <div class="container">
+        <div class="admin-header-bar">
+          <div>
+            <span class="section-eyebrow">CONSOLA EJECUTIVA · ACCESO RESTRINGIDO</span>
+            <h2 class="section-title">Centro de Control Administrativo</h2>
+            <p class="section-desc">
+              Gestiona cotizaciones entrantes, activa proyectos para tus clientes y publica avances en tiempo real.
+            </p>
+          </div>
+          <div class="admin-header-actions">
+            <button type="button" class="btn btn-demo btn-sm" id="admin-refresh-btn">Actualizar Datos</button>
+            <a href="#inicio" class="btn btn-outline btn-sm">Volver al Sitio</a>
+          </div>
+        </div>
+
+        <!-- Pantalla de bloqueo si alguien intenta forzar la vista sin ser Admin -->
+        <div id="admin-locked-view" class="glass-card admin-locked-card" hidden>
+          <span class="tag tag-cobalt">ACCESO PROTEGIDO</span>
+          <h3>Solo disponible para el Administrador de Aetheris Systems</h3>
+          <p>Las reglas del servidor en Firebase bloquean cualquier lectura o escritura para cuentas no autorizadas.</p>
+          <a href="#inicio" class="btn btn-lime btn-sm">Volver a Inicio</a>
+        </div>
+
+        <!-- Contenido real de Admin -->
+        <div id="admin-unlocked-view" class="admin-shell glass-card">
+          <div class="admin-kpi-grid">
+            <div class="admin-kpi-box">
+              <span>SOLICITUDES TOTALES</span>
+              <strong id="admin-stat-orders">0</strong>
+            </div>
+            <div class="admin-kpi-box">
+              <span>PENDIENTES</span>
+              <strong id="admin-stat-pending" class="is-lime">0</strong>
+            </div>
+            <div class="admin-kpi-box">
+              <span>PROYECTOS ACTIVOS</span>
+              <strong id="admin-stat-projects">0</strong>
+            </div>
+            <div class="admin-kpi-box">
+              <span>AVANCE PROMEDIO</span>
+              <strong id="admin-stat-avg" class="is-cyan">0%</strong>
+            </div>
+          </div>
+
+          <div class="demo-tabs" role="tablist">
+            <button type="button" class="demo-tab admin-tab is-active" data-admin-tab="orders">Solicitudes (Cotizaciones)</button>
+            <button type="button" class="demo-tab admin-tab" data-admin-tab="projects">Proyectos Activos</button>
+          </div>
+
+          <div class="auth-status-banner" id="admin-status-banner" role="alert" hidden></div>
+
+          <!-- Pestaña 1: Solicitudes -->
+          <div id="admin-pane-orders" class="admin-pane">
+            <div id="admin-orders-list" class="admin-list"></div>
+          </div>
+
+          <!-- Pestaña 2: Proyectos Activos -->
+          <div id="admin-pane-projects" class="admin-pane" hidden>
+            <form id="admin-project-form" class="admin-project-form">
+              <input type="hidden" id="admin-proj-id" />
+              <input type="hidden" id="admin-proj-uid" />
+              <div class="admin-form-grid">
+                <div class="auth-field">
+                  <label for="admin-proj-email">Correo del cliente</label>
+                  <input type="email" id="admin-proj-email" placeholder="cliente@empresa.com" required />
+                </div>
+                <div class="auth-field">
+                  <label for="admin-proj-name">Nombre del proyecto</label>
+                  <input type="text" id="admin-proj-name" placeholder="Suite Contable - Empresa X" required />
+                </div>
+                <div class="auth-field">
+                  <label for="admin-proj-stage">Etapa actual</label>
+                  <input type="text" id="admin-proj-stage" placeholder="02 · DESARROLLO CORE" value="01 · ARQUITECTURA" />
+                </div>
+                <div class="auth-field">
+                  <label for="admin-proj-progress">Avance (%)</label>
+                  <input type="number" id="admin-proj-progress" min="0" max="100" value="15" />
+                </div>
+                <div class="auth-field">
+                  <label for="admin-proj-repo">Repositorio GitHub (etiqueta)</label>
+                  <input type="text" id="admin-proj-repo" placeholder="hero4crack/proyecto-cliente" />
+                </div>
+                <div class="auth-field">
+                  <label for="admin-proj-preview">URL Staging / Preview (opcional)</label>
+                  <input type="url" id="admin-proj-preview" placeholder="https://staging-cliente.pages.dev" />
+                </div>
+              </div>
+              <div class="admin-form-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="admin-proj-reset">Limpiar</button>
+                <button type="submit" class="btn btn-lime btn-sm">Guardar Proyecto</button>
+              </div>
+            </form>
+
+            <div id="admin-projects-list" class="admin-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- HUD de Navegación Espacial 3D -->
@@ -947,78 +1050,6 @@
 
       <div class="modal-actions">
         <button type="button" class="btn btn-outline" id="portal-dismiss">Cerrar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL PANEL DE ADMINISTRACIÓN (SOLO ADMIN)
-       ========================================================= -->
-  <div class="modal-backdrop" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title" hidden>
-    <div class="modal-dialog glass-card admin-modal-dialog">
-      <button type="button" class="modal-close" id="admin-close" aria-label="Cerrar panel admin">&times;</button>
-
-      <div class="demo-header">
-        <div>
-          <span class="tag tag-lime">CONSOLA EJECUTIVA · ADMIN</span>
-          <h3 class="modal-title" id="admin-modal-title">Gestión de Solicitudes &amp; Proyectos</h3>
-        </div>
-      </div>
-
-      <div class="demo-tabs" role="tablist">
-        <button type="button" class="demo-tab admin-tab is-active" data-admin-tab="orders">Solicitudes (Cotizaciones)</button>
-        <button type="button" class="demo-tab admin-tab" data-admin-tab="projects">Proyectos Activos</button>
-      </div>
-
-      <div class="auth-status-banner" id="admin-status-banner" role="alert" hidden></div>
-
-      <!-- Pestaña 1: Solicitudes -->
-      <div id="admin-pane-orders" class="admin-pane">
-        <div id="admin-orders-list" class="admin-list"></div>
-      </div>
-
-      <!-- Pestaña 2: Proyectos Activos -->
-      <div id="admin-pane-projects" class="admin-pane" hidden>
-        <form id="admin-project-form" class="admin-project-form">
-          <input type="hidden" id="admin-proj-id" />
-          <input type="hidden" id="admin-proj-uid" />
-          <div class="admin-form-grid">
-            <div class="auth-field">
-              <label for="admin-proj-email">Correo del cliente</label>
-              <input type="email" id="admin-proj-email" placeholder="cliente@empresa.com" required />
-            </div>
-            <div class="auth-field">
-              <label for="admin-proj-name">Nombre del proyecto</label>
-              <input type="text" id="admin-proj-name" placeholder="Suite Contable - Empresa X" required />
-            </div>
-            <div class="auth-field">
-              <label for="admin-proj-stage">Etapa actual</label>
-              <input type="text" id="admin-proj-stage" placeholder="02 · DESARROLLO CORE" value="01 · ARQUITECTURA" />
-            </div>
-            <div class="auth-field">
-              <label for="admin-proj-progress">Avance (%)</label>
-              <input type="number" id="admin-proj-progress" min="0" max="100" value="15" />
-            </div>
-            <div class="auth-field">
-              <label for="admin-proj-repo">Repositorio GitHub (etiqueta)</label>
-              <input type="text" id="admin-proj-repo" placeholder="hero4crack/proyecto-cliente" />
-            </div>
-            <div class="auth-field">
-              <label for="admin-proj-preview">URL Staging / Preview (opcional)</label>
-              <input type="url" id="admin-proj-preview" placeholder="https://staging-cliente.pages.dev" />
-            </div>
-          </div>
-          <div class="admin-form-actions">
-            <button type="button" class="btn btn-outline btn-sm" id="admin-proj-reset">Limpiar</button>
-            <button type="submit" class="btn btn-lime btn-sm">Guardar Proyecto</button>
-          </div>
-        </form>
-
-        <div id="admin-projects-list" class="admin-list"></div>
-      </div>
-
-      <div class="modal-actions" style="margin-top: 16px;">
-        <button type="button" class="btn btn-outline" id="admin-dismiss">Cerrar</button>
       </div>
     </div>
   </div>

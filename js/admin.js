@@ -10,13 +10,23 @@ export function isAdminUser(user) {
 }
 
 export class AetherisAdminPanel {
-  constructor(authManager) {
+  constructor(authManager, onTravelToAdmin = null) {
     this.authManager = authManager;
-    this.modal = document.getElementById('admin-modal');
-    this.closeBtn = document.getElementById('admin-close');
-    this.dismissBtn = document.getElementById('admin-dismiss');
+    this.onTravelToAdmin = onTravelToAdmin;
+
+    this.section = document.getElementById('admin');
+    this.lockedView = document.getElementById('admin-locked-view');
+    this.unlockedView = document.getElementById('admin-unlocked-view');
+
     this.openBtn = document.getElementById('open-admin-btn');
     this.mobileOpenBtn = document.getElementById('mobile-admin-btn');
+    this.refreshBtn = document.getElementById('admin-refresh-btn');
+
+    // KPIs
+    this.statOrders = document.getElementById('admin-stat-orders');
+    this.statPending = document.getElementById('admin-stat-pending');
+    this.statProjects = document.getElementById('admin-stat-projects');
+    this.statAvg = document.getElementById('admin-stat-avg');
 
     this.tabs = Array.from(document.querySelectorAll('.admin-tab'));
     this.ordersPane = document.getElementById('admin-pane-orders');
@@ -54,16 +64,9 @@ export class AetherisAdminPanel {
       this.open();
     });
 
-    this.closeBtn?.addEventListener('click', () => this.close());
-    this.dismissBtn?.addEventListener('click', () => this.close());
-    this.modal?.addEventListener('click', (e) => {
-      if (e.target === this.modal) this.close();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.modal && !this.modal.hasAttribute('hidden')) {
-        this.close();
-      }
+    this.refreshBtn?.addEventListener('click', () => {
+      const ctx = this.authManager?.getDbContext();
+      if (ctx && isAdminUser(ctx.user)) this.refreshAll(ctx);
     });
 
     this.tabs.forEach((tab) => {
@@ -101,16 +104,22 @@ export class AetherisAdminPanel {
 
   async open() {
     const ctx = this.authManager?.getDbContext();
-    if (!ctx || !isAdminUser(ctx.user)) return;
+    const allowed = Boolean(ctx && isAdminUser(ctx.user));
 
+    if (this.lockedView) this.lockedView.hidden = allowed;
+    if (this.unlockedView) this.unlockedView.hidden = !allowed;
+
+    if (!allowed) {
+      if (this.section) this.section.hidden = false;
+      if (typeof this.onTravelToAdmin === 'function') this.onTravelToAdmin();
+      return;
+    }
+
+    if (this.section) this.section.hidden = false;
     this.clearBanner();
     this.switchTab('orders');
-    this.modal?.removeAttribute('hidden');
+    if (typeof this.onTravelToAdmin === 'function') this.onTravelToAdmin();
     await this.refreshAll(ctx);
-  }
-
-  close() {
-    this.modal?.setAttribute('hidden', '');
   }
 
   async refreshAll(ctx) {
@@ -131,6 +140,7 @@ export class AetherisAdminPanel {
       this.projectsCache = [];
       projectsSnap.forEach((d) => this.projectsCache.push({ id: d.id, ...d.data() }));
 
+      this.updateKpis();
       this.renderOrders(ctx);
       this.renderProjects(ctx);
     } catch (err) {
@@ -140,6 +150,23 @@ export class AetherisAdminPanel {
         'error'
       );
     }
+  }
+
+  updateKpis() {
+    const totalOrders = this.ordersCache.length;
+    const pendingOrders = this.ordersCache.filter((o) => (o.status || 'pendiente') === 'pendiente').length;
+    const totalProjects = this.projectsCache.length;
+    const avgProgress =
+      totalProjects > 0
+        ? Math.round(
+            this.projectsCache.reduce((acc, p) => acc + Number(p.progress || 0), 0) / totalProjects
+          )
+        : 0;
+
+    if (this.statOrders) this.statOrders.textContent = String(totalOrders);
+    if (this.statPending) this.statPending.textContent = String(pendingOrders);
+    if (this.statProjects) this.statProjects.textContent = String(totalProjects);
+    if (this.statAvg) this.statAvg.textContent = `${avgProgress}%`;
   }
 
   renderOrders(ctx) {

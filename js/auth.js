@@ -461,6 +461,13 @@ export class AetherisAuthManager {
     const isAdmin = isLoggedIn && isAdminUser(user);
     if (this.openAdminBtn) this.openAdminBtn.hidden = !isAdmin;
     if (this.mobileAdminBtn) this.mobileAdminBtn.hidden = !isAdmin;
+    const adminSection = document.getElementById('admin');
+    if (adminSection) {
+      adminSection.hidden = !isAdmin;
+      if (!isAdmin) {
+        document.dispatchEvent(new CustomEvent('aetheris:admin-exit'));
+      }
+    }
 
     if (isLoggedIn) {
       if (this.userNameEl) this.userNameEl.textContent = shortName;

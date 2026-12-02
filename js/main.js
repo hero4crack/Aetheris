@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 2c. Inicializar Portal de Avances del Cliente y Panel Admin
   new AetherisClientPortal(authManager);
-  new AetherisAdminPanel(authManager);
+  let adminPanel = null;
 
   // 3. Configurar enlaces directos a WhatsApp Ejecutivo
   const directWaUrl = buildDirectWhatsAppUrl();
@@ -99,7 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
     soluciones: { x: -1750, y: -1020, z: -2300, rotX: 16, rotY: -28 },   // Lejos diagonal sup. izq.
     configurador: { x: 1850, y: 1120, z: -4100, rotX: -18, rotY: 28 },   // Lejos diagonal inf. der.
     ingenieria: { x: 1650, y: -1150, z: -5800, rotX: 20, rotY: 24 },    // Lejos diagonal sup. der.
-    contacto: { x: -1620, y: 980, z: -7400, rotX: -16, rotY: -24 }       // Lejos diagonal inf. izq.
+    contacto: { x: -1620, y: 980, z: -7400, rotX: -16, rotY: -24 },      // Lejos diagonal inf. izq.
+    admin: { x: 0, y: -1650, z: -8900, rotX: 22, rotY: 0 }                // Estación elevada Admin
   };
 
   const stationIds = Object.keys(STATION_COORDS);
@@ -189,8 +190,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Inicializar posiciones 3D al cargar la página
+  // Inicializar posiciones 3D al cargar la página y conectar Panel Admin espacial
   renderSpatialLayout('inicio');
+  adminPanel = new AetherisAdminPanel(authManager, () => travelToStation('admin'));
+
+  document.addEventListener('aetheris:admin-exit', () => {
+    if (currentStation === 'admin') {
+      travelToStation('inicio');
+    }
+  });
 
   // Solo viajar al hacer clic en botones o enlaces del menú (sin rueda del ratón)
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -252,11 +260,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const dy = e.changedTouches[0].clientY - swipeStartY;
 
         if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.55) {
-          const idx = stationIds.indexOf(currentStation);
-          if (dx < 0 && idx < stationIds.length - 1) {
-            travelToStation(stationIds[idx + 1]);
+          const publicStations = stationIds.filter((id) => {
+            const el = document.getElementById(id);
+            return el && !el.hasAttribute('hidden');
+          });
+          const idx = publicStations.indexOf(currentStation);
+          if (dx < 0 && idx >= 0 && idx < publicStations.length - 1) {
+            travelToStation(publicStations[idx + 1]);
           } else if (dx > 0 && idx > 0) {
-            travelToStation(stationIds[idx - 1]);
+            travelToStation(publicStations[idx - 1]);
           }
         }
       },
