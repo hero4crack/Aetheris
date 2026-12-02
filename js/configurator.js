@@ -2,13 +2,13 @@
  * CONSTANTE DE CONTACTO CORPORATIVO WHATSAPP
  * Reemplaza este número con el WhatsApp oficial de Aetheris (código de país + número, sin '+' ni espacios).
  */
-export const WHATSAPP_NUMBER = '580000000000';
+export const WHATSAPP_NUMBER = '584124122996';
 
 /**
  * Genera un enlace de WhatsApp directo con un mensaje predeterminado.
  */
 export function buildDirectWhatsAppUrl(
-  message = 'Hola equipo de Aetheris, me gustaría solicitar una evaluación técnica para un sistema empresarial.'
+  message = 'Hola equipo de Aetheris Systems, me gustaría solicitar una evaluación técnica para un sistema empresarial.'
 ) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
@@ -292,7 +292,7 @@ export class ProjectConfigurator {
       modules.length > 0 ? modules.map((m) => `  • ${m}`).join('\n') : '  • Configuración estándar del sistema';
 
     const message = [
-      '*SOLICITUD DE COTIZACIÓN FORMAL — AETHERIS*',
+      '*SOLICITUD DE COTIZACIÓN FORMAL — AETHERIS SYSTEMS*',
       '',
       `*Modalidad:* ${modality.value}`,
       '*Módulos adicionales:*',
@@ -305,6 +305,9 @@ export class ProjectConfigurator {
     ].join('\n');
 
     const url = buildDirectWhatsAppUrl(message);
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const popup = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!popup) {
+      window.location.href = url;
+    }
   }
 }

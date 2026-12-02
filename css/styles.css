@@ -360,9 +360,16 @@ header {
 .brand-text {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.15em;
+  font-size: 1.02rem;
+  letter-spacing: 0.14em;
   color: var(--text-white);
+  white-space: nowrap;
+}
+
+.brand-sub {
+  color: var(--accent-lime);
+  font-weight: 600;
+  letter-spacing: 0.16em;
 }
 
 .nav-links {
@@ -1456,6 +1463,15 @@ textarea:focus {
 
   .container {
     padding: 0 18px;
+  }
+
+  .brand-text {
+    font-size: 0.86rem;
+    letter-spacing: 0.1em;
+  }
+
+  .brand-sub {
+    letter-spacing: 0.11em;
   }
 
   .section {
