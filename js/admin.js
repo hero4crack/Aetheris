@@ -308,7 +308,7 @@ export class AetherisAdminPanel {
               ${stages
                 .map(
                   (s) => `
-                <button type="button" class="admin-stage-pill ${stage === s.label ? 'is-active' : ''}" data-id="${p.id}" data-stage="${s.label}" data-pct="${s.pct}">
+                <button type="button" class="admin-stage-pill ${stage === s.label ? 'is-active' : ''}" data-id="${p.id}" data-stage="${s.label}">
                   ${s.label}
                 </button>`
                 )
@@ -316,7 +316,7 @@ export class AetherisAdminPanel {
             </div>
 
             <div class="admin-slider-row">
-              <input type="range" class="admin-progress-slider js-progress-slider" min="0" max="100" step="5" value="${pct}" data-id="${p.id}" aria-label="Porcentaje de avance" />
+              <input type="range" class="admin-progress-slider js-progress-slider" min="0" max="100" step="1" value="${pct}" data-id="${p.id}" aria-label="Porcentaje de avance" />
               <span class="admin-slider-val js-slider-val">${pct}%</span>
               <button type="button" class="btn btn-lime btn-sm js-save-progress" data-id="${p.id}">Guardar Progreso</button>
             </div>
@@ -379,37 +379,25 @@ export class AetherisAdminPanel {
       pill.addEventListener('click', async () => {
         const projId = pill.dataset.id;
         const newStage = pill.dataset.stage;
-        const suggestedPct = Number(pill.dataset.pct || 0);
         const card = pill.closest('.admin-item-card');
-        const slider = card?.querySelector('.js-progress-slider');
-        const valEl = card?.querySelector('.js-slider-val');
-        const pctEl = card?.querySelector('.js-card-pct');
         const stageEl = card?.querySelector('.js-card-stage');
 
         card?.querySelectorAll('.admin-stage-pill').forEach((p) => p.classList.remove('is-active'));
         pill.classList.add('is-active');
-        if (slider) slider.value = String(suggestedPct);
-        if (valEl) valEl.textContent = `${suggestedPct}%`;
-        if (pctEl) pctEl.textContent = `${suggestedPct}%`;
         if (stageEl) stageEl.textContent = newStage;
 
         try {
           const { doc, updateDoc, serverTimestamp } = ctx.firestoreMod;
           await updateDoc(doc(ctx.db, 'projects', projId), {
             stage: newStage,
-            progress: suggestedPct,
             updatedAt: serverTimestamp()
           });
           const proj = this.projectsCache.find((x) => x.id === projId);
-          if (proj) {
-            proj.stage = newStage;
-            proj.progress = suggestedPct;
-          }
-          this.updateKpis();
-          this.showBanner(`Etapa actualizada a "${newStage}" (${suggestedPct}%).`, 'success');
+          if (proj) proj.stage = newStage;
+          this.showBanner(`Etapa actualizada a "${newStage}".`, 'success');
         } catch (err) {
           console.error(err);
-          this.showBanner('No se pudo actualizar la etapa.', 'error');
+          this.showBanner('No se pudo actualizar la etapa en Firestore.', 'error');
         }
       });
     });
@@ -419,22 +407,29 @@ export class AetherisAdminPanel {
         const projId = btn.dataset.id;
         const card = btn.closest('.admin-item-card');
         const slider = card?.querySelector('.js-progress-slider');
+        const activeStage = card?.querySelector('.admin-stage-pill.is-active')?.dataset.stage;
         const newPct = Math.max(0, Math.min(100, Number(slider?.value || 0)));
 
         btn.disabled = true;
         try {
           const { doc, updateDoc, serverTimestamp } = ctx.firestoreMod;
-          await updateDoc(doc(ctx.db, 'projects', projId), {
+          const payload = {
             progress: newPct,
             updatedAt: serverTimestamp()
-          });
+          };
+          if (activeStage) payload.stage = activeStage;
+
+          await updateDoc(doc(ctx.db, 'projects', projId), payload);
           const proj = this.projectsCache.find((x) => x.id === projId);
-          if (proj) proj.progress = newPct;
+          if (proj) {
+            proj.progress = newPct;
+            if (activeStage) proj.stage = activeStage;
+          }
           this.updateKpis();
           this.showBanner(`Progreso guardado en ${newPct}%.`, 'success');
         } catch (err) {
           console.error(err);
-          this.showBanner('No se pudo guardar el progreso.', 'error');
+          this.showBanner('No se pudo guardar el progreso en Firestore.', 'error');
         } finally {
           btn.disabled = false;
         }
