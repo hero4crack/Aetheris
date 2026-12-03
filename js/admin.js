@@ -279,13 +279,22 @@ export class AetherisAdminPanel {
     }
 
     this.projectsListEl.innerHTML = this.projectsCache
-      .map(
-        (p) => `
-        <div class="admin-item-card">
+      .map((p) => {
+        const pct = Math.max(0, Math.min(100, Number(p.progress ?? 0)));
+        const stage = p.stage || '01 · ARQUITECTURA';
+        const stages = [
+          { label: '01 · ARQUITECTURA', pct: 25 },
+          { label: '02 · DESARROLLO CORE', pct: 55 },
+          { label: '03 · QA & SEGURIDAD', pct: 80 },
+          { label: '04 · PRODUCCIÓN', pct: 100 }
+        ];
+
+        return `
+        <div class="admin-item-card" data-proj-id="${p.id}">
           <div class="admin-item-head">
             <div>
               <strong>${p.name || 'Proyecto'}</strong>
-              <span class="admin-item-sub">${p.clientEmail || ''} · ${p.stage || ''} · <b>${p.progress ?? 0}%</b></span>
+              <span class="admin-item-sub">${p.clientEmail || ''} · <b class="js-card-stage">${stage}</b> · <b class="js-card-pct">${pct}%</b></span>
             </div>
             <div class="admin-header-actions">
               <button type="button" class="btn btn-demo btn-sm js-sync-github" data-id="${p.id}">Sincronizar GitHub</button>
@@ -293,14 +302,34 @@ export class AetherisAdminPanel {
               <button type="button" class="btn btn-danger-glass btn-sm js-delete-project" data-id="${p.id}">Eliminar</button>
             </div>
           </div>
+
+          <div class="admin-process-box">
+            <div class="admin-stage-pills" role="group" aria-label="Etapas del proyecto">
+              ${stages
+                .map(
+                  (s) => `
+                <button type="button" class="admin-stage-pill ${stage === s.label ? 'is-active' : ''}" data-id="${p.id}" data-stage="${s.label}" data-pct="${s.pct}">
+                  ${s.label}
+                </button>`
+                )
+                .join('')}
+            </div>
+
+            <div class="admin-slider-row">
+              <input type="range" class="admin-progress-slider js-progress-slider" min="0" max="100" step="5" value="${pct}" data-id="${p.id}" aria-label="Porcentaje de avance" />
+              <span class="admin-slider-val js-slider-val">${pct}%</span>
+              <button type="button" class="btn btn-lime btn-sm js-save-progress" data-id="${p.id}">Guardar Progreso</button>
+            </div>
+          </div>
+
           <div class="admin-milestone-row">
             <input type="text" class="admin-ms-title" placeholder="Nuevo avance (ej. Módulo de Facturación listo)" />
             <input type="text" class="admin-ms-commit" placeholder="Commit / Nota corta" />
-            <button type="button" class="btn btn-lime btn-sm js-add-milestone" data-id="${p.id}">+ Publicar Avance</button>
+            <button type="button" class="btn btn-outline btn-sm js-add-milestone" data-id="${p.id}">+ Publicar Avance</button>
           </div>
         </div>
-      `
-      )
+      `;
+      })
       .join('');
 
     this.projectsListEl.querySelectorAll('.js-edit-project').forEach((btn) => {
@@ -332,6 +361,83 @@ export class AetherisAdminPanel {
         const proj = this.projectsCache.find((x) => x.id === btn.dataset.id);
         if (!proj) return;
         await this.syncGithubCommits(ctx, proj, btn);
+      });
+    });
+
+    this.projectsListEl.querySelectorAll('.js-progress-slider').forEach((slider) => {
+      slider.addEventListener('input', () => {
+        const card = slider.closest('.admin-item-card');
+        const val = `${slider.value}%`;
+        const valEl = card?.querySelector('.js-slider-val');
+        const pctEl = card?.querySelector('.js-card-pct');
+        if (valEl) valEl.textContent = val;
+        if (pctEl) pctEl.textContent = val;
+      });
+    });
+
+    this.projectsListEl.querySelectorAll('.admin-stage-pill').forEach((pill) => {
+      pill.addEventListener('click', async () => {
+        const projId = pill.dataset.id;
+        const newStage = pill.dataset.stage;
+        const suggestedPct = Number(pill.dataset.pct || 0);
+        const card = pill.closest('.admin-item-card');
+        const slider = card?.querySelector('.js-progress-slider');
+        const valEl = card?.querySelector('.js-slider-val');
+        const pctEl = card?.querySelector('.js-card-pct');
+        const stageEl = card?.querySelector('.js-card-stage');
+
+        card?.querySelectorAll('.admin-stage-pill').forEach((p) => p.classList.remove('is-active'));
+        pill.classList.add('is-active');
+        if (slider) slider.value = String(suggestedPct);
+        if (valEl) valEl.textContent = `${suggestedPct}%`;
+        if (pctEl) pctEl.textContent = `${suggestedPct}%`;
+        if (stageEl) stageEl.textContent = newStage;
+
+        try {
+          const { doc, updateDoc, serverTimestamp } = ctx.firestoreMod;
+          await updateDoc(doc(ctx.db, 'projects', projId), {
+            stage: newStage,
+            progress: suggestedPct,
+            updatedAt: serverTimestamp()
+          });
+          const proj = this.projectsCache.find((x) => x.id === projId);
+          if (proj) {
+            proj.stage = newStage;
+            proj.progress = suggestedPct;
+          }
+          this.updateKpis();
+          this.showBanner(`Etapa actualizada a "${newStage}" (${suggestedPct}%).`, 'success');
+        } catch (err) {
+          console.error(err);
+          this.showBanner('No se pudo actualizar la etapa.', 'error');
+        }
+      });
+    });
+
+    this.projectsListEl.querySelectorAll('.js-save-progress').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const projId = btn.dataset.id;
+        const card = btn.closest('.admin-item-card');
+        const slider = card?.querySelector('.js-progress-slider');
+        const newPct = Math.max(0, Math.min(100, Number(slider?.value || 0)));
+
+        btn.disabled = true;
+        try {
+          const { doc, updateDoc, serverTimestamp } = ctx.firestoreMod;
+          await updateDoc(doc(ctx.db, 'projects', projId), {
+            progress: newPct,
+            updatedAt: serverTimestamp()
+          });
+          const proj = this.projectsCache.find((x) => x.id === projId);
+          if (proj) proj.progress = newPct;
+          this.updateKpis();
+          this.showBanner(`Progreso guardado en ${newPct}%.`, 'success');
+        } catch (err) {
+          console.error(err);
+          this.showBanner('No se pudo guardar el progreso.', 'error');
+        } finally {
+          btn.disabled = false;
+        }
       });
     });
 
