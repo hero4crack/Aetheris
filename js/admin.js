@@ -2,7 +2,10 @@
  * Panel de Administración — Aetheris Systems
  * Solo visible para cuentas autorizadas y protegido por reglas de servidor en Cloud Firestore.
  */
-export const ADMIN_EMAILS = ['hectorlamaquina14@gmail.com'];
+export const ADMIN_EMAILS = [
+  'hectorlamaquina14@gmail.com',
+  'alemary17022005@gmail.com'
+];
 
 export function isAdminUser(user) {
   if (!user?.email) return false;

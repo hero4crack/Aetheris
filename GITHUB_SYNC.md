@@ -10,7 +10,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'hectorlamaquina14@gmail.com';
+      return request.auth != null && (
+        request.auth.token.email == 'hectorlamaquina14@gmail.com' ||
+        request.auth.token.email == 'alemary17022005@gmail.com' ||
+        request.auth.token.email == 'Alemary17022005@gmail.com'
+      );
     }
 
     match /orders/{orderId} {
