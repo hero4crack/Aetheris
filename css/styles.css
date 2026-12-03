@@ -2626,6 +2626,21 @@ textarea:focus {
   gap: 10px;
 }
 
+.admin-inline-input {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.admin-inline-input input {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-inline-input .btn {
+  flex-shrink: 0;
+}
+
 .admin-gh-bar {
   display: flex;
   align-items: center;

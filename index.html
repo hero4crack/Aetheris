@@ -848,7 +848,10 @@
                 </div>
                 <div class="auth-field">
                   <label for="admin-proj-delivery-url">Enlace de Descarga Final (ZIP / Drive / Release)</label>
-                  <input type="url" id="admin-proj-delivery-url" placeholder="https://drive.google.com/... (solo visible al habilitar entrega)" />
+                  <div class="admin-inline-input">
+                    <input type="url" id="admin-proj-delivery-url" placeholder="https://github.com/usuario/repo/archive/refs/heads/main.zip" />
+                    <button type="button" class="btn btn-demo btn-sm" id="admin-gen-zip-btn" title="Generar enlace ZIP directo desde Repositorio GitHub">ZIP GitHub</button>
+                  </div>
                 </div>
                 <div class="auth-field">
                   <label for="admin-proj-prod-url">URL Sistema en Producción (opcional)</label>

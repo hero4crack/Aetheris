@@ -111,6 +111,10 @@ export class AetherisClientPortal {
     if (projects.length > 0) {
       projects.forEach((proj) => {
         const phases = proj.phases || null;
+        const rawRepo = (proj.repoLabel || '').trim();
+        const repoMatch = rawRepo.match(/(?:https?:\/\/github\.com\/)?([^/\s]+\/[^/\s]+?)(?:\.git)?\/?$/i);
+        const autoGithubZip = repoMatch ? `https://github.com/${repoMatch[1]}/archive/refs/heads/main.zip` : '';
+        const finalDownloadUrl = proj.deliveryUrl || autoGithubZip;
         const pct = phases
           ? Math.round(
               ((Number(phases.arch || 0) +
@@ -168,8 +172,8 @@ export class AetherisClientPortal {
                      }
                      <div class="portal-delivery-actions">
                        ${
-                         proj.deliveryUrl
-                           ? `<a href="${proj.deliveryUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-lime btn-sm">Descargar Paquete / Código Fuente</a>`
+                         finalDownloadUrl
+                           ? `<a href="${finalDownloadUrl}" target="_blank" rel="noopener noreferrer" download class="btn btn-lime btn-sm">Descargar Paquete / Código Fuente (.ZIP)</a>`
                            : ''
                        }
                        ${
@@ -178,7 +182,7 @@ export class AetherisClientPortal {
                            : ''
                        }
                        ${
-                         !proj.deliveryUrl && !proj.productionUrl
+                         !finalDownloadUrl && !proj.productionUrl
                            ? `<a href="${buildDirectWhatsAppUrl(
                                `Hola equipo de Aetheris Systems, mi proyecto "${proj.name || 'Sistema'}" figura listo para entrega. Solicito el enlace de descarga / entrega final.`
                              )}" target="_blank" rel="noopener noreferrer" class="btn btn-lime btn-sm">Recibir / Descargar por WhatsApp</a>`

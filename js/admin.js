@@ -53,6 +53,7 @@ export class AetherisAdminPanel {
     this.projProdUrlInput = document.getElementById('admin-proj-prod-url');
     this.projDeliveryNotesInput = document.getElementById('admin-proj-delivery-notes');
     this.projDeliveryReadyInput = document.getElementById('admin-proj-delivery-ready');
+    this.genZipBtn = document.getElementById('admin-gen-zip-btn');
     this.projResetBtn = document.getElementById('admin-proj-reset');
     this.ghTokenInput = document.getElementById('admin-gh-token');
 
@@ -96,6 +97,19 @@ export class AetherisAdminPanel {
     });
 
     this.projResetBtn?.addEventListener('click', () => this.resetProjectForm());
+
+    this.genZipBtn?.addEventListener('click', () => {
+      const rawRepo = (this.projRepoInput?.value || '').trim();
+      const match = rawRepo.match(/(?:https?:\/\/github\.com\/)?([^/\s]+\/[^/\s]+?)(?:\.git)?\/?$/i);
+      if (!match) {
+        this.showBanner('Escribe primero el Repositorio GitHub (ej. hero4crack/Aetheris) para generar su ZIP.', 'error');
+        return;
+      }
+      if (this.projDeliveryUrlInput) {
+        this.projDeliveryUrlInput.value = `https://github.com/${match[1]}/archive/refs/heads/main.zip`;
+      }
+      this.showBanner('Enlace ZIP directo generado desde GitHub (rama main).', 'success');
+    });
 
     this.deleteModalClose?.addEventListener('click', () => this.closeDeleteModal());
     this.deleteCancelBtn?.addEventListener('click', () => this.closeDeleteModal());
