@@ -2580,6 +2580,37 @@ textarea:focus {
   gap: 10px;
 }
 
+.admin-gh-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 31, 63, 0.55);
+  border: 1px dashed rgba(46, 230, 197, 0.35);
+}
+
+.admin-gh-bar label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #a7ffeb;
+}
+
+.admin-gh-bar input {
+  flex: 1;
+  min-width: 220px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(26, 77, 255, 0.32);
+  background: rgba(5, 13, 46, 0.78);
+  color: var(--text-white);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
 .admin-milestone-row {
   display: grid;
   grid-template-columns: 1.4fr 1fr auto;

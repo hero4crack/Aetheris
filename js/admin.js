@@ -47,6 +47,7 @@ export class AetherisAdminPanel {
     this.projRepoInput = document.getElementById('admin-proj-repo');
     this.projPreviewInput = document.getElementById('admin-proj-preview');
     this.projResetBtn = document.getElementById('admin-proj-reset');
+    this.ghTokenInput = document.getElementById('admin-gh-token');
 
     // Modal de confirmación de eliminación
     this.deleteModal = document.getElementById('confirm-delete-modal');
@@ -287,6 +288,7 @@ export class AetherisAdminPanel {
               <span class="admin-item-sub">${p.clientEmail || ''} · ${p.stage || ''} · <b>${p.progress ?? 0}%</b></span>
             </div>
             <div class="admin-header-actions">
+              <button type="button" class="btn btn-demo btn-sm js-sync-github" data-id="${p.id}">Sincronizar GitHub</button>
               <button type="button" class="btn btn-outline btn-sm js-edit-project" data-id="${p.id}">Editar</button>
               <button type="button" class="btn btn-danger-glass btn-sm js-delete-project" data-id="${p.id}">Eliminar</button>
             </div>
@@ -325,6 +327,14 @@ export class AetherisAdminPanel {
       });
     });
 
+    this.projectsListEl.querySelectorAll('.js-sync-github').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const proj = this.projectsCache.find((x) => x.id === btn.dataset.id);
+        if (!proj) return;
+        await this.syncGithubCommits(ctx, proj, btn);
+      });
+    });
+
     this.projectsListEl.querySelectorAll('.js-add-milestone').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const card = btn.closest('.admin-item-card');
@@ -355,6 +365,88 @@ export class AetherisAdminPanel {
         }
       });
     });
+  }
+
+  async syncGithubCommits(ctx, proj, btnEl) {
+    const rawRepo = (proj.repoLabel || '').trim();
+    const match = rawRepo.match(/(?:https?:\/\/github\.com\/)?([^/\s]+\/[^/\s]+?)(?:\.git)?\/?$/i);
+    if (!match) {
+      this.showBanner(
+        'Configura primero el campo "Repositorio GitHub" (ej. hero4crack/Aetheris) editando el proyecto.',
+        'error'
+      );
+      return;
+    }
+
+    const repoSlug = match[1];
+    const token = this.ghTokenInput?.value.trim() || '';
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = 'Sincronizando...';
+    }
+
+    try {
+      const res = await fetch(`https://api.github.com/repos/${repoSlug}/commits?per_page=8`, { headers });
+      if (!res.ok) {
+        if (res.status === 404 || res.status === 401 || res.status === 403) {
+          throw new Error(
+            token
+              ? 'Token sin permisos o repositorio no encontrado.'
+              : 'Repositorio privado o no encontrado. Si es privado, pega tu Token de lectura arriba.'
+          );
+        }
+        throw new Error(`Error de GitHub (${res.status}).`);
+      }
+
+      const commits = await res.json();
+      if (!Array.isArray(commits) || commits.length === 0) {
+        throw new Error('Este repositorio aún no tiene commits.');
+      }
+
+      // Guardamos en orden cronológico (el portal invierte para mostrar el más reciente arriba)
+      const updates = commits
+        .slice()
+        .reverse()
+        .map((c) => {
+          const fullMsg = (c.commit?.message || 'Actualización').trim();
+          const lines = fullMsg.split('\n').map((l) => l.trim()).filter(Boolean);
+          const title = lines[0] || 'Commit';
+          const author = c.commit?.author?.name || 'Ingeniería Aetheris';
+          const rawDate = c.commit?.author?.date;
+          const date = rawDate ? new Date(rawDate).toLocaleDateString('es-VE') : '';
+          return {
+            title,
+            detail: lines.slice(1).join(' ') || `Autor: ${author}`,
+            date,
+            commit: (c.sha || '').slice(0, 7)
+          };
+        });
+
+      const { doc, updateDoc, serverTimestamp } = ctx.firestoreMod;
+      await updateDoc(doc(ctx.db, 'projects', proj.id), {
+        updates,
+        updatedAt: serverTimestamp()
+      });
+
+      this.showBanner(
+        `Sincronizados ${updates.length} commits reales desde GitHub (${repoSlug}) para "${proj.name}".`,
+        'success'
+      );
+      await this.refreshAll(ctx);
+    } catch (err) {
+      console.error('Error sincronizando GitHub:', err);
+      this.showBanner(err.message || 'No se pudieron obtener los commits de GitHub.', 'error');
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = 'Sincronizar GitHub';
+      }
+    }
   }
 
   resetProjectForm() {
