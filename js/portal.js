@@ -108,7 +108,16 @@ export class AetherisClientPortal {
 
     if (projects.length > 0) {
       projects.forEach((proj) => {
-        const pct = Math.max(0, Math.min(100, Number(proj.progress || 0)));
+        const phases = proj.phases || null;
+        const pct = phases
+          ? Math.round(
+              ((Number(phases.arch || 0) +
+                Number(phases.core || 0) +
+                Number(phases.qa || 0) +
+                Number(phases.prod || 0)) /
+                4)
+            )
+          : Math.max(0, Math.min(100, Number(proj.progress || 0)));
         const updates = Array.isArray(proj.updates) ? [...proj.updates].reverse() : [];
 
         parts.push(`
@@ -125,6 +134,17 @@ export class AetherisClientPortal {
             <div class="portal-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
               <div class="portal-progress-fill" style="width: ${pct}%"></div>
             </div>
+
+            ${
+              phases
+                ? `<div class="portal-phases-summary">
+                     <span>Arquitectura <b>${phases.arch ?? 0}%</b></span>
+                     <span>Desarrollo Core <b>${phases.core ?? 0}%</b></span>
+                     <span>QA &amp; Seguridad <b>${phases.qa ?? 0}%</b></span>
+                     <span>Producción <b>${phases.prod ?? 0}%</b></span>
+                   </div>`
+                : ''
+            }
 
             ${
               proj.previewUrl

@@ -280,21 +280,22 @@ export class AetherisAdminPanel {
 
     this.projectsListEl.innerHTML = this.projectsCache
       .map((p) => {
-        const pct = Math.max(0, Math.min(100, Number(p.progress ?? 0)));
+        const phases = p.phases || { arch: 0, core: 0, qa: 0, prod: 0 };
+        const arch = Math.max(0, Math.min(100, Number(phases.arch ?? 0)));
+        const core = Math.max(0, Math.min(100, Number(phases.core ?? 0)));
+        const qa = Math.max(0, Math.min(100, Number(phases.qa ?? 0)));
+        const prod = Math.max(0, Math.min(100, Number(phases.prod ?? 0)));
+        const pct = p.phases
+          ? Math.round((arch + core + qa + prod) / 4)
+          : Math.max(0, Math.min(100, Number(p.progress ?? 0)));
         const stage = p.stage || '01 · ARQUITECTURA';
-        const stages = [
-          { label: '01 · ARQUITECTURA', pct: 25 },
-          { label: '02 · DESARROLLO CORE', pct: 55 },
-          { label: '03 · QA & SEGURIDAD', pct: 80 },
-          { label: '04 · PRODUCCIÓN', pct: 100 }
-        ];
 
         return `
         <div class="admin-item-card" data-proj-id="${p.id}">
           <div class="admin-item-head">
             <div>
               <strong>${p.name || 'Proyecto'}</strong>
-              <span class="admin-item-sub">${p.clientEmail || ''} · <b class="js-card-stage">${stage}</b> · <b class="js-card-pct">${pct}%</b></span>
+              <span class="admin-item-sub">${p.clientEmail || ''} · <b class="js-card-stage">${stage}</b> · Total: <b class="js-card-pct">${pct}%</b></span>
             </div>
             <div class="admin-header-actions">
               <button type="button" class="btn btn-demo btn-sm js-sync-github" data-id="${p.id}">Sincronizar GitHub</button>
@@ -304,19 +305,29 @@ export class AetherisAdminPanel {
           </div>
 
           <div class="admin-process-box">
-            <div class="admin-stage-pills" role="group" aria-label="Etapas del proyecto">
-              ${stages
-                .map(
-                  (s) => `
-                <button type="button" class="admin-stage-pill ${stage === s.label ? 'is-active' : ''}" data-id="${p.id}" data-stage="${s.label}">
-                  ${s.label}
-                </button>`
-                )
-                .join('')}
+            <div class="admin-phases-grid">
+              <label class="admin-phase-item">
+                <div class="admin-phase-top"><span>01 · Arquitectura</span><b class="js-phase-val">${arch}%</b></div>
+                <input type="range" class="admin-progress-slider js-phase-slider" data-phase="arch" min="0" max="100" step="5" value="${arch}" />
+              </label>
+              <label class="admin-phase-item">
+                <div class="admin-phase-top"><span>02 · Desarrollo Core</span><b class="js-phase-val">${core}%</b></div>
+                <input type="range" class="admin-progress-slider js-phase-slider" data-phase="core" min="0" max="100" step="5" value="${core}" />
+              </label>
+              <label class="admin-phase-item">
+                <div class="admin-phase-top"><span>03 · QA &amp; Seguridad</span><b class="js-phase-val">${qa}%</b></div>
+                <input type="range" class="admin-progress-slider js-phase-slider" data-phase="qa" min="0" max="100" step="5" value="${qa}" />
+              </label>
+              <label class="admin-phase-item">
+                <div class="admin-phase-top"><span>04 · Producción</span><b class="js-phase-val">${prod}%</b></div>
+                <input type="range" class="admin-progress-slider js-phase-slider" data-phase="prod" min="0" max="100" step="5" value="${prod}" />
+              </label>
             </div>
 
             <div class="admin-slider-row">
-              <input type="range" class="admin-progress-slider js-progress-slider" min="0" max="100" step="1" value="${pct}" data-id="${p.id}" aria-label="Porcentaje de avance" />
+              <div class="portal-progress-track" style="flex: 1; margin-bottom: 0;">
+                <div class="portal-progress-fill js-admin-total-fill" style="width: ${pct}%"></div>
+              </div>
               <span class="admin-slider-val js-slider-val">${pct}%</span>
               <button type="button" class="btn btn-lime btn-sm js-save-progress" data-id="${p.id}">Guardar Progreso</button>
             </div>
@@ -364,41 +375,35 @@ export class AetherisAdminPanel {
       });
     });
 
-    this.projectsListEl.querySelectorAll('.js-progress-slider').forEach((slider) => {
+    const computeCardPhases = (card) => {
+      const vals = {};
+      card.querySelectorAll('.js-phase-slider').forEach((sl) => {
+        vals[sl.dataset.phase] = Number(sl.value || 0);
+      });
+      const total = Math.round(((vals.arch || 0) + (vals.core || 0) + (vals.qa || 0) + (vals.prod || 0)) / 4);
+      let stage = '01 · ARQUITECTURA';
+      if ((vals.prod || 0) > 0) stage = '04 · PRODUCCIÓN';
+      else if ((vals.qa || 0) > 0) stage = '03 · QA & SEGURIDAD';
+      else if ((vals.core || 0) > 0) stage = '02 · DESARROLLO CORE';
+      return { phases: vals, total, stage };
+    };
+
+    this.projectsListEl.querySelectorAll('.js-phase-slider').forEach((slider) => {
       slider.addEventListener('input', () => {
         const card = slider.closest('.admin-item-card');
-        const val = `${slider.value}%`;
-        const valEl = card?.querySelector('.js-slider-val');
-        const pctEl = card?.querySelector('.js-card-pct');
-        if (valEl) valEl.textContent = val;
-        if (pctEl) pctEl.textContent = val;
-      });
-    });
+        const phaseItem = slider.closest('.admin-phase-item');
+        const valEl = phaseItem?.querySelector('.js-phase-val');
+        if (valEl) valEl.textContent = `${slider.value}%`;
 
-    this.projectsListEl.querySelectorAll('.admin-stage-pill').forEach((pill) => {
-      pill.addEventListener('click', async () => {
-        const projId = pill.dataset.id;
-        const newStage = pill.dataset.stage;
-        const card = pill.closest('.admin-item-card');
-        const stageEl = card?.querySelector('.js-card-stage');
-
-        card?.querySelectorAll('.admin-stage-pill').forEach((p) => p.classList.remove('is-active'));
-        pill.classList.add('is-active');
-        if (stageEl) stageEl.textContent = newStage;
-
-        try {
-          const { doc, updateDoc, serverTimestamp } = ctx.firestoreMod;
-          await updateDoc(doc(ctx.db, 'projects', projId), {
-            stage: newStage,
-            updatedAt: serverTimestamp()
-          });
-          const proj = this.projectsCache.find((x) => x.id === projId);
-          if (proj) proj.stage = newStage;
-          this.showBanner(`Etapa actualizada a "${newStage}".`, 'success');
-        } catch (err) {
-          console.error(err);
-          this.showBanner('No se pudo actualizar la etapa en Firestore.', 'error');
-        }
+        const { total, stage } = computeCardPhases(card);
+        const totalEl = card.querySelector('.js-slider-val');
+        const pctEl = card.querySelector('.js-card-pct');
+        const stageEl = card.querySelector('.js-card-stage');
+        const fillEl = card.querySelector('.js-admin-total-fill');
+        if (totalEl) totalEl.textContent = `${total}%`;
+        if (pctEl) pctEl.textContent = `${total}%`;
+        if (stageEl) stageEl.textContent = stage;
+        if (fillEl) fillEl.style.width = `${total}%`;
       });
     });
 
@@ -406,27 +411,25 @@ export class AetherisAdminPanel {
       btn.addEventListener('click', async () => {
         const projId = btn.dataset.id;
         const card = btn.closest('.admin-item-card');
-        const slider = card?.querySelector('.js-progress-slider');
-        const activeStage = card?.querySelector('.admin-stage-pill.is-active')?.dataset.stage;
-        const newPct = Math.max(0, Math.min(100, Number(slider?.value || 0)));
+        const { phases, total, stage } = computeCardPhases(card);
 
         btn.disabled = true;
         try {
           const { doc, updateDoc, serverTimestamp } = ctx.firestoreMod;
-          const payload = {
-            progress: newPct,
+          await updateDoc(doc(ctx.db, 'projects', projId), {
+            phases,
+            progress: total,
+            stage,
             updatedAt: serverTimestamp()
-          };
-          if (activeStage) payload.stage = activeStage;
-
-          await updateDoc(doc(ctx.db, 'projects', projId), payload);
+          });
           const proj = this.projectsCache.find((x) => x.id === projId);
           if (proj) {
-            proj.progress = newPct;
-            if (activeStage) proj.stage = activeStage;
+            proj.phases = phases;
+            proj.progress = total;
+            proj.stage = stage;
           }
           this.updateKpis();
-          this.showBanner(`Progreso guardado en ${newPct}%.`, 'success');
+          this.showBanner(`Progreso guardado: ${total}% (${stage}).`, 'success');
         } catch (err) {
           console.error(err);
           this.showBanner('No se pudo guardar el progreso en Firestore.', 'error');

@@ -2624,10 +2624,52 @@ textarea:focus {
   border: 1px solid rgba(26, 77, 255, 0.22);
 }
 
-.admin-stage-pills {
+.admin-phases-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 14px;
+}
+
+.admin-phase-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-phase-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.admin-phase-top b {
+  color: var(--accent-lime);
+}
+
+.portal-phases-summary {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
+  margin-bottom: 16px;
+}
+
+.portal-phases-summary span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 31, 63, 0.45);
+  border: 1px solid rgba(26, 77, 255, 0.2);
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.portal-phases-summary b {
+  color: var(--accent-lime);
 }
 
 .admin-stage-pill {
@@ -2913,8 +2955,8 @@ textarea:focus {
   }
 
   .admin-kpi-grid,
-  .admin-stage-pills,
-  .portal-stage-steps {
+  .admin-phases-grid,
+  .portal-phases-summary {
     grid-template-columns: repeat(2, 1fr);
   }
 
