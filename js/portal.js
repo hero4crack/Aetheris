@@ -110,16 +110,6 @@ export class AetherisClientPortal {
       projects.forEach((proj) => {
         const pct = Math.max(0, Math.min(100, Number(proj.progress || 0)));
         const updates = Array.isArray(proj.updates) ? [...proj.updates].reverse() : [];
-        const stageNames = [
-          '01 · ARQUITECTURA',
-          '02 · DESARROLLO CORE',
-          '03 · QA & SEGURIDAD',
-          '04 · PRODUCCIÓN'
-        ];
-        const activeStageIdx = Math.max(
-          0,
-          stageNames.findIndex((s) => (proj.stage || '').toUpperCase().includes(s.slice(0, 2)))
-        );
 
         parts.push(`
           <div class="portal-project-card">
@@ -130,15 +120,6 @@ export class AetherisClientPortal {
                 ${proj.repoLabel ? `<span class="portal-repo-label">Repositorio: ${proj.repoLabel}</span>` : ''}
               </div>
               <div class="portal-pct-badge">${pct}%</div>
-            </div>
-
-            <div class="portal-stage-steps" aria-label="Fases del proyecto">
-              ${stageNames
-                .map((s, idx) => {
-                  const stateClass = idx < activeStageIdx ? 'is-done' : idx === activeStageIdx ? 'is-current' : '';
-                  return `<span class="portal-stage-step ${stateClass}">${s}</span>`;
-                })
-                .join('')}
             </div>
 
             <div class="portal-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
