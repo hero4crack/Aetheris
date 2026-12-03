@@ -2325,6 +2325,9 @@ textarea:focus {
   flex-direction: column;
   gap: 12px;
   margin-top: 10px;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 6px;
 }
 
 .portal-timeline-item {

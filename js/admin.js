@@ -391,7 +391,7 @@ export class AetherisAdminPanel {
     }
 
     try {
-      const res = await fetch(`https://api.github.com/repos/${repoSlug}/commits?per_page=8`, { headers });
+      const res = await fetch(`https://api.github.com/repos/${repoSlug}/commits?per_page=100`, { headers });
       if (!res.ok) {
         if (res.status === 404 || res.status === 401 || res.status === 403) {
           throw new Error(

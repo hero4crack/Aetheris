@@ -140,7 +140,6 @@ export class AetherisClientPortal {
                 updates.length > 0
                   ? `<ul class="portal-timeline">
                       ${updates
-                        .slice(0, 8)
                         .map(
                           (u) => `
                         <li class="portal-timeline-item">
