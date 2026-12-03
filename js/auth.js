@@ -469,6 +469,14 @@ export class AetherisAuthManager {
       }
     }
 
+    const portalSection = document.getElementById('portal');
+    if (portalSection) {
+      portalSection.hidden = !isLoggedIn;
+      if (!isLoggedIn) {
+        document.dispatchEvent(new CustomEvent('aetheris:portal-exit'));
+      }
+    }
+
     if (isLoggedIn) {
       if (this.userNameEl) this.userNameEl.textContent = shortName;
       if (this.mobileUserName) this.mobileUserName.textContent = displayName;

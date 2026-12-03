@@ -72,6 +72,16 @@ export class AetherisScene3D {
         camZ: 950,
         waveSpeed: 0.44,
         twistFactor: 5.8
+      },
+      portal: {
+        rotY: -0.22, // Estación profunda inferior izquierda para portal de avances
+        rotX: -0.48,
+        rotZ: -0.1,
+        camX: -120,
+        camY: 220,
+        camZ: 930,
+        waveSpeed: 0.34,
+        twistFactor: 4.9
       }
     };
 

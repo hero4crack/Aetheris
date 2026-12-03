@@ -4,13 +4,15 @@
  * y el historial de cotizaciones enviadas por el cliente autenticado.
  */
 export class AetherisClientPortal {
-  constructor(authManager) {
+  constructor(authManager, onTravelToPortal = null) {
     this.authManager = authManager;
-    this.modal = document.getElementById('portal-modal');
-    this.closeBtn = document.getElementById('portal-close');
-    this.dismissBtn = document.getElementById('portal-dismiss');
+    this.onTravelToPortal = onTravelToPortal;
+
+    this.section = document.getElementById('portal');
+    this.lockedView = document.getElementById('portal-locked-view');
     this.openBtn = document.getElementById('open-portal-btn');
     this.mobileOpenBtn = document.getElementById('mobile-portal-btn');
+    this.refreshBtn = document.getElementById('portal-refresh-btn');
 
     this.clientBadge = document.getElementById('portal-client-email');
     this.bodyEl = document.getElementById('portal-body');
@@ -28,27 +30,25 @@ export class AetherisClientPortal {
       this.open();
     });
 
-    this.closeBtn?.addEventListener('click', () => this.close());
-    this.dismissBtn?.addEventListener('click', () => this.close());
-    this.modal?.addEventListener('click', (e) => {
-      if (e.target === this.modal) this.close();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.modal && !this.modal.hasAttribute('hidden')) {
-        this.close();
-      }
+    this.refreshBtn?.addEventListener('click', () => {
+      const ctx = this.authManager?.getDbContext();
+      if (ctx) this.loadClientData(ctx);
     });
   }
 
   async open() {
-    if (!this.modal) return;
+    if (!this.section) return;
 
     const ctx = this.authManager?.getDbContext();
     if (!ctx) {
+      if (this.lockedView) this.lockedView.hidden = false;
+      if (this.bodyEl) this.bodyEl.innerHTML = '';
       this.authManager?.openModal('Inicia sesión para consultar el avance de tus proyectos.');
       return;
     }
+
+    if (this.lockedView) this.lockedView.hidden = true;
+    this.section.hidden = false;
 
     if (this.clientBadge) {
       this.clientBadge.textContent = ctx.user.email || ctx.user.displayName || 'Cliente';
@@ -57,14 +57,12 @@ export class AetherisClientPortal {
     if (this.bodyEl) {
       this.bodyEl.innerHTML = '<div class="portal-loading">Cargando avances y solicitudes desde la nube...</div>';
     }
-    this.modal.removeAttribute('hidden');
+
+    if (typeof this.onTravelToPortal === 'function') {
+      this.onTravelToPortal();
+    }
 
     await this.loadClientData(ctx);
-  }
-
-  close() {
-    if (!this.modal) return;
-    this.modal.setAttribute('hidden', '');
   }
 
   async loadClientData({ db, firestoreMod, user }) {

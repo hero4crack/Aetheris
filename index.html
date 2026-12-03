@@ -858,6 +858,36 @@
         </div>
       </div>
     </section>
+
+    <!-- =========================================================
+         SECCIÓN 7: ESTACIÓN ESPACIAL AVANCES DEL CLIENTE (#portal)
+         ========================================================= -->
+    <section id="portal" class="section portal-section" data-scene-state="portal" data-station-label="07 · AVANCES" hidden>
+      <div class="container">
+        <div class="admin-header-bar">
+          <div>
+            <span class="section-eyebrow">PORTAL DE SEGUIMIENTO EN VIVO</span>
+            <h2 class="section-title">Avances de tu Proyecto</h2>
+            <p class="section-desc">
+              Cuenta conectada: <strong id="portal-client-email" class="portal-client-email"></strong>
+            </p>
+          </div>
+          <div class="admin-header-actions">
+            <button type="button" class="btn btn-demo btn-sm" id="portal-refresh-btn">Actualizar</button>
+            <a href="#inicio" class="btn btn-outline btn-sm">Volver al Sitio</a>
+          </div>
+        </div>
+
+        <div id="portal-locked-view" class="glass-card admin-locked-card" hidden>
+          <span class="tag tag-cobalt">INICIA SESIÓN</span>
+          <h3>Accede con Google o tu correo para ver tus avances</h3>
+          <p>Tu progreso de desarrollo y cotizaciones están protegidos y vinculados a tu cuenta.</p>
+          <a href="#inicio" class="btn btn-lime btn-sm">Volver a Inicio</a>
+        </div>
+
+        <div id="portal-body" class="portal-body"></div>
+      </div>
+    </section>
   </main>
 
   <!-- HUD de Navegación Espacial 3D -->
@@ -1028,28 +1058,6 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-outline" id="demo-dismiss">Cerrar Demo</button>
         <button type="button" class="btn btn-lime" id="demo-select-package">Solicitar este Paquete</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL PORTAL DE AVANCES DEL CLIENTE (GITHUB -> FIRESTORE)
-       ========================================================= -->
-  <div class="modal-backdrop" id="portal-modal" role="dialog" aria-modal="true" aria-labelledby="portal-modal-title" hidden>
-    <div class="modal-dialog glass-card portal-modal-dialog">
-      <button type="button" class="modal-close" id="portal-close" aria-label="Cerrar portal">&times;</button>
-      <div class="demo-header">
-        <div>
-          <span class="tag tag-lime">PORTAL DE SEGUIMIENTO EN VIVO</span>
-          <h3 class="modal-title" id="portal-modal-title">Avances de tu Proyecto</h3>
-          <p class="demo-company-line">Cuenta conectada: <strong id="portal-client-email"></strong></p>
-        </div>
-      </div>
-
-      <div id="portal-body" class="portal-body"></div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn btn-outline" id="portal-dismiss">Cerrar</button>
       </div>
     </div>
   </div>

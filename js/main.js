@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 2c. Inicializar Portal de Avances del Cliente y Panel Admin
-  new AetherisClientPortal(authManager);
+  let portalViewer = null;
   let adminPanel = null;
 
   // 3. Configurar enlaces directos a WhatsApp Ejecutivo
@@ -100,7 +100,8 @@ document.addEventListener('DOMContentLoaded', () => {
     configurador: { x: 1850, y: 1120, z: -4100, rotX: -18, rotY: 28 },   // Lejos diagonal inf. der.
     ingenieria: { x: 1650, y: -1150, z: -5800, rotX: 20, rotY: 24 },    // Lejos diagonal sup. der.
     contacto: { x: -1620, y: 980, z: -7400, rotX: -16, rotY: -24 },      // Lejos diagonal inf. izq.
-    admin: { x: 0, y: -1650, z: -8900, rotX: 22, rotY: 0 }                // Estación elevada Admin
+    admin: { x: 0, y: -1650, z: -8900, rotX: 22, rotY: 0 },               // Estación elevada Admin
+    portal: { x: -1350, y: 1550, z: -8900, rotX: -20, rotY: -18 }         // Estación profunda Avances
   };
 
   const stationIds = Object.keys(STATION_COORDS);
@@ -190,12 +191,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Inicializar posiciones 3D al cargar la página y conectar Panel Admin espacial
+  // Inicializar posiciones 3D al cargar la página y conectar Portal y Admin espaciales
   renderSpatialLayout('inicio');
+  portalViewer = new AetherisClientPortal(authManager, () => travelToStation('portal'));
   adminPanel = new AetherisAdminPanel(authManager, () => travelToStation('admin'));
 
   document.addEventListener('aetheris:admin-exit', () => {
     if (currentStation === 'admin') {
+      travelToStation('inicio');
+    }
+  });
+
+  document.addEventListener('aetheris:portal-exit', () => {
+    if (currentStation === 'portal') {
       travelToStation('inicio');
     }
   });

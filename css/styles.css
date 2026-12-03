@@ -2224,10 +2224,17 @@ textarea:focus {
 }
 
 /* ==========================================================================
-   PORTAL DE AVANCES DEL CLIENTE
+   PORTAL DE AVANCES DEL CLIENTE (ESTACIÓN ESPACIAL)
    ========================================================================== */
-.portal-modal-dialog {
-  max-width: 760px;
+.portal-section > .container {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.portal-client-email {
+  color: var(--accent-lime);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
 }
 
 .portal-body {
