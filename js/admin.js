@@ -652,7 +652,14 @@ export class AetherisAdminPanel {
 
       if (projId) {
         await updateDoc(doc(ctx.db, 'projects', projId), payload);
-        this.showBanner(`Proyecto "${name}" actualizado.`, 'success');
+        if (deliveryReady && !deliveryUrl && !productionUrl) {
+          this.showBanner(
+            `Proyecto "${name}" actualizado. Tip: pega el Enlace de Descarga Final o URL de Producción para mostrar el botón de descarga directa.`,
+            'success'
+          );
+        } else {
+          this.showBanner(`Proyecto "${name}" actualizado.`, 'success');
+        }
       } else {
         await addDoc(collection(ctx.db, 'projects'), {
           ...payload,

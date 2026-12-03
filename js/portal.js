@@ -1,3 +1,5 @@
+import { buildDirectWhatsAppUrl } from './configurator.js';
+
 /**
  * Portal de Avances del Cliente — Aetheris Systems
  * Muestra el progreso en tiempo real del proyecto contratado (sincronizable desde GitHub Actions -> Firestore)
@@ -159,7 +161,11 @@ export class AetherisClientPortal {
                 ? `<div class="portal-delivery-card">
                      <span class="tag tag-lime">ENTREGA FINAL HABILITADA</span>
                      <h5>Tu sistema está listo para entrega</h5>
-                     ${proj.deliveryNotes ? `<p>${proj.deliveryNotes}</p>` : ''}
+                     ${
+                       proj.deliveryNotes
+                         ? `<p>${proj.deliveryNotes}</p>`
+                         : '<p>Tu proyecto ha completado su fase de entrega. Usa los accesos abajo para obtener tu sistema.</p>'
+                     }
                      <div class="portal-delivery-actions">
                        ${
                          proj.deliveryUrl
@@ -169,6 +175,13 @@ export class AetherisClientPortal {
                        ${
                          proj.productionUrl
                            ? `<a href="${proj.productionUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Abrir Sistema en Producción</a>`
+                           : ''
+                       }
+                       ${
+                         !proj.deliveryUrl && !proj.productionUrl
+                           ? `<a href="${buildDirectWhatsAppUrl(
+                               `Hola equipo de Aetheris Systems, mi proyecto "${proj.name || 'Sistema'}" figura listo para entrega. Solicito el enlace de descarga / entrega final.`
+                             )}" target="_blank" rel="noopener noreferrer" class="btn btn-lime btn-sm">Recibir / Descargar por WhatsApp</a>`
                            : ''
                        }
                      </div>
