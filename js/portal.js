@@ -154,6 +154,28 @@ export class AetherisClientPortal {
                 : ''
             }
 
+            ${
+              proj.deliveryReady
+                ? `<div class="portal-delivery-card">
+                     <span class="tag tag-lime">ENTREGA FINAL HABILITADA</span>
+                     <h5>Tu sistema está listo para entrega</h5>
+                     ${proj.deliveryNotes ? `<p>${proj.deliveryNotes}</p>` : ''}
+                     <div class="portal-delivery-actions">
+                       ${
+                         proj.deliveryUrl
+                           ? `<a href="${proj.deliveryUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-lime btn-sm">Descargar Paquete / Código Fuente</a>`
+                           : ''
+                       }
+                       ${
+                         proj.productionUrl
+                           ? `<a href="${proj.productionUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Abrir Sistema en Producción</a>`
+                           : ''
+                       }
+                     </div>
+                   </div>`
+                : ''
+            }
+
             <div class="portal-timeline-block">
               <span class="modules-heading">Bitácora de Avances (Sincronizada con GitHub):</span>
               ${

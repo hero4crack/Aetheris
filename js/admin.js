@@ -49,6 +49,10 @@ export class AetherisAdminPanel {
     this.projProgressInput = document.getElementById('admin-proj-progress');
     this.projRepoInput = document.getElementById('admin-proj-repo');
     this.projPreviewInput = document.getElementById('admin-proj-preview');
+    this.projDeliveryUrlInput = document.getElementById('admin-proj-delivery-url');
+    this.projProdUrlInput = document.getElementById('admin-proj-prod-url');
+    this.projDeliveryNotesInput = document.getElementById('admin-proj-delivery-notes');
+    this.projDeliveryReadyInput = document.getElementById('admin-proj-delivery-ready');
     this.projResetBtn = document.getElementById('admin-proj-reset');
     this.ghTokenInput = document.getElementById('admin-gh-token');
 
@@ -358,6 +362,10 @@ export class AetherisAdminPanel {
         if (this.projProgressInput) this.projProgressInput.value = String(proj.progress ?? 0);
         if (this.projRepoInput) this.projRepoInput.value = proj.repoLabel || '';
         if (this.projPreviewInput) this.projPreviewInput.value = proj.previewUrl || '';
+        if (this.projDeliveryUrlInput) this.projDeliveryUrlInput.value = proj.deliveryUrl || '';
+        if (this.projProdUrlInput) this.projProdUrlInput.value = proj.productionUrl || '';
+        if (this.projDeliveryNotesInput) this.projDeliveryNotesInput.value = proj.deliveryNotes || '';
+        if (this.projDeliveryReadyInput) this.projDeliveryReadyInput.checked = Boolean(proj.deliveryReady);
         this.projNameInput?.focus();
       });
     });
@@ -560,6 +568,7 @@ export class AetherisAdminPanel {
     this.projectForm?.reset();
     if (this.projIdInput) this.projIdInput.value = '';
     if (this.projUidInput) this.projUidInput.value = '';
+    if (this.projDeliveryReadyInput) this.projDeliveryReadyInput.checked = false;
   }
 
   openDeleteModal(collectionName, docId, label) {
@@ -614,6 +623,10 @@ export class AetherisAdminPanel {
     const progress = Math.max(0, Math.min(100, Number(this.projProgressInput?.value || 0)));
     const repoLabel = this.projRepoInput?.value.trim() || '';
     const previewUrl = this.projPreviewInput?.value.trim() || '';
+    const deliveryUrl = this.projDeliveryUrlInput?.value.trim() || '';
+    const productionUrl = this.projProdUrlInput?.value.trim() || '';
+    const deliveryNotes = this.projDeliveryNotesInput?.value.trim() || '';
+    const deliveryReady = Boolean(this.projDeliveryReadyInput?.checked);
 
     if (!clientEmail || !name) {
       this.showBanner('El correo del cliente y el nombre del proyecto son obligatorios.', 'error');
@@ -630,6 +643,10 @@ export class AetherisAdminPanel {
         progress,
         repoLabel,
         previewUrl,
+        deliveryUrl,
+        productionUrl,
+        deliveryNotes,
+        deliveryReady,
         updatedAt: serverTimestamp()
       };
 

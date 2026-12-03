@@ -2319,6 +2319,49 @@ textarea:focus {
   margin-bottom: 16px;
 }
 
+.portal-delivery-card {
+  padding: 16px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  background: rgba(198, 255, 0, 0.08);
+  border: 1px solid rgba(198, 255, 0, 0.45);
+}
+
+.portal-delivery-card h5 {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  color: var(--text-white);
+  margin: 8px 0 6px;
+}
+
+.portal-delivery-card p {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.portal-delivery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-delivery-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+  color: var(--text-white);
+  cursor: pointer;
+}
+
+.admin-delivery-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent-lime);
+}
+
 .portal-timeline {
   list-style: none;
   display: flex;

@@ -846,7 +846,23 @@
                   <label for="admin-proj-preview">URL Staging / Preview (opcional)</label>
                   <input type="url" id="admin-proj-preview" placeholder="https://staging-cliente.pages.dev" />
                 </div>
+                <div class="auth-field">
+                  <label for="admin-proj-delivery-url">Enlace de Descarga Final (ZIP / Drive / Release)</label>
+                  <input type="url" id="admin-proj-delivery-url" placeholder="https://drive.google.com/... (solo visible al habilitar entrega)" />
+                </div>
+                <div class="auth-field">
+                  <label for="admin-proj-prod-url">URL Sistema en Producción (opcional)</label>
+                  <input type="url" id="admin-proj-prod-url" placeholder="https://sistema.empresa.com" />
+                </div>
               </div>
+              <div class="auth-field" style="margin-bottom: 12px;">
+                <label for="admin-proj-delivery-notes">Notas / Instrucciones de Entrega (opcional)</label>
+                <input type="text" id="admin-proj-delivery-notes" placeholder="Ej. Incluye código fuente, base de datos SQL y manual de despliegue." />
+              </div>
+              <label class="admin-delivery-toggle">
+                <input type="checkbox" id="admin-proj-delivery-ready" />
+                <span>Habilitar Entrega Final al Cliente (mostrar descarga y producción en su portal)</span>
+              </label>
               <div class="admin-form-actions">
                 <button type="button" class="btn btn-outline btn-sm" id="admin-proj-reset">Limpiar</button>
                 <button type="submit" class="btn btn-lime btn-sm">Guardar Proyecto</button>
