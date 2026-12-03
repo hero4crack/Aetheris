@@ -48,6 +48,15 @@ export class AetherisAdminPanel {
     this.projPreviewInput = document.getElementById('admin-proj-preview');
     this.projResetBtn = document.getElementById('admin-proj-reset');
 
+    // Modal de confirmación de eliminación
+    this.deleteModal = document.getElementById('confirm-delete-modal');
+    this.deleteModalClose = document.getElementById('delete-modal-close');
+    this.deleteCancelBtn = document.getElementById('delete-cancel-btn');
+    this.deleteConfirmBtn = document.getElementById('delete-confirm-btn');
+    this.deleteTitleEl = document.getElementById('delete-modal-title');
+    this.deleteDescEl = document.getElementById('delete-modal-desc');
+    this.pendingDelete = null;
+
     this.ordersCache = [];
     this.projectsCache = [];
 
@@ -79,6 +88,13 @@ export class AetherisAdminPanel {
     });
 
     this.projResetBtn?.addEventListener('click', () => this.resetProjectForm());
+
+    this.deleteModalClose?.addEventListener('click', () => this.closeDeleteModal());
+    this.deleteCancelBtn?.addEventListener('click', () => this.closeDeleteModal());
+    this.deleteModal?.addEventListener('click', (e) => {
+      if (e.target === this.deleteModal) this.closeDeleteModal();
+    });
+    this.deleteConfirmBtn?.addEventListener('click', () => this.executeDelete());
   }
 
   switchTab(tabName) {
@@ -207,6 +223,9 @@ export class AetherisAdminPanel {
               <button type="button" class="btn btn-demo btn-sm js-activate-project" data-id="${o.id}">
                 Convertir en Proyecto Activo
               </button>
+              <button type="button" class="btn btn-danger-glass btn-sm js-delete-order" data-id="${o.id}">
+                Eliminar
+              </button>
             </div>
           </div>
         `;
@@ -241,6 +260,14 @@ export class AetherisAdminPanel {
         this.switchTab('projects');
       });
     });
+
+    this.ordersListEl.querySelectorAll('.js-delete-order').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const order = this.ordersCache.find((x) => x.id === btn.dataset.id);
+        if (!order) return;
+        this.openDeleteModal('orders', order.id, order.modality || 'esta solicitud');
+      });
+    });
   }
 
   renderProjects(ctx) {
@@ -259,7 +286,10 @@ export class AetherisAdminPanel {
               <strong>${p.name || 'Proyecto'}</strong>
               <span class="admin-item-sub">${p.clientEmail || ''} · ${p.stage || ''} · <b>${p.progress ?? 0}%</b></span>
             </div>
-            <button type="button" class="btn btn-outline btn-sm js-edit-project" data-id="${p.id}">Editar</button>
+            <div class="admin-header-actions">
+              <button type="button" class="btn btn-outline btn-sm js-edit-project" data-id="${p.id}">Editar</button>
+              <button type="button" class="btn btn-danger-glass btn-sm js-delete-project" data-id="${p.id}">Eliminar</button>
+            </div>
           </div>
           <div class="admin-milestone-row">
             <input type="text" class="admin-ms-title" placeholder="Nuevo avance (ej. Módulo de Facturación listo)" />
@@ -284,6 +314,14 @@ export class AetherisAdminPanel {
         if (this.projRepoInput) this.projRepoInput.value = proj.repoLabel || '';
         if (this.projPreviewInput) this.projPreviewInput.value = proj.previewUrl || '';
         this.projNameInput?.focus();
+      });
+    });
+
+    this.projectsListEl.querySelectorAll('.js-delete-project').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const proj = this.projectsCache.find((x) => x.id === btn.dataset.id);
+        if (!proj) return;
+        this.openDeleteModal('projects', proj.id, proj.name || 'este proyecto');
       });
     });
 
@@ -323,6 +361,46 @@ export class AetherisAdminPanel {
     this.projectForm?.reset();
     if (this.projIdInput) this.projIdInput.value = '';
     if (this.projUidInput) this.projUidInput.value = '';
+  }
+
+  openDeleteModal(collectionName, docId, label) {
+    if (!this.deleteModal) return;
+    this.pendingDelete = { collectionName, docId, label };
+    const isProject = collectionName === 'projects';
+    if (this.deleteTitleEl) {
+      this.deleteTitleEl.textContent = isProject ? '¿Eliminar proyecto?' : '¿Eliminar solicitud?';
+    }
+    if (this.deleteDescEl) {
+      this.deleteDescEl.innerHTML = `Vas a eliminar permanentemente <strong>${label}</strong> de la base de datos.`;
+    }
+    this.deleteModal.removeAttribute('hidden');
+  }
+
+  closeDeleteModal() {
+    this.pendingDelete = null;
+    this.deleteModal?.setAttribute('hidden', '');
+  }
+
+  async executeDelete() {
+    const ctx = this.authManager?.getDbContext();
+    if (!ctx || !isAdminUser(ctx.user) || !this.pendingDelete) return;
+
+    const { collectionName, docId, label } = this.pendingDelete;
+    if (this.deleteConfirmBtn) this.deleteConfirmBtn.disabled = true;
+
+    try {
+      const { doc, deleteDoc } = ctx.firestoreMod;
+      await deleteDoc(doc(ctx.db, collectionName, docId));
+      this.closeDeleteModal();
+      this.showBanner(`"${label}" fue eliminado correctamente.`, 'success');
+      await this.refreshAll(ctx);
+    } catch (err) {
+      console.error('Error eliminando registro:', err);
+      this.closeDeleteModal();
+      this.showBanner('No se pudo eliminar. Verifica tus reglas de Firestore.', 'error');
+    } finally {
+      if (this.deleteConfirmBtn) this.deleteConfirmBtn.disabled = false;
+    }
   }
 
   async saveProject() {
