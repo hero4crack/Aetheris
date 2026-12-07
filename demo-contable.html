@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Interactiva | Suite Contable, Tributaria (SENIAT) &amp; Nómina (LOTTT)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-800: #065f46;
+      --amber-50: #fffbeb;
+      --amber-300: #fcd34d;
+      --amber-800: #92400e;
+      --rose-100: #ffe4e6;
+      --rose-800: #9f1239;
+      --sky-50: #f0f9ff;
+      --sky-800: #075985;
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      --font-mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Barra superior del visor demo (compacta para regresar o cotizar) */
+    .demo-banner {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+
+    .demo-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .demo-pill-live {
+      background: #10b981;
+      color: #022c22;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .demo-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .banner-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: #f8fafc;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .banner-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .banner-btn-primary {
+      background: #c6ff00;
+      color: #050d2e;
+      border-color: #c6ff00;
+    }
+
+    .banner-btn-primary:hover {
+      background: #d8ff4d;
+    }
+
+    /* Layout App Institucional Modo Claro (Blanco / Gris Suave / Verde Esmeralda) */
+    .app-shell {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 42px);
+    }
+
+    .sidebar {
+      width: 268px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-brand {
+      height: 64px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      color: var(--emerald-700);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text);
+      display: block;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--emerald-700);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .sidebar-search {
+      padding: 12px 12px 4px;
+    }
+
+    .sidebar-search input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .sidebar-search input:focus {
+      border-color: var(--emerald-600);
+      background: var(--surface);
+    }
+
+    .sidebar-nav {
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .nav-group-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      padding: 0 10px 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 9px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--emerald-50);
+      color: var(--emerald-800);
+    }
+
+    .nav-item.is-active {
+      background: var(--emerald-700);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .nav-item.is-active .nav-badge {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ecfdf5;
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .sidebar-footer strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+
+    /* Columna principal */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      min-height: 64px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tenant-select {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bcv-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      font-size: 0.76rem;
+      color: var(--emerald-800);
+      font-weight: 600;
+    }
+
+    .bcv-chip input {
+      width: 68px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid #a7f3d0;
+      background: #ffffff;
+      color: var(--emerald-800);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .content-wrap {
+      padding: 24px;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .page-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--emerald-700);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+
+    .page-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .mini-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-stat strong {
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .dot.is-amber { background: #f59e0b; }
+
+    /* Tarjetas Blancas */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .fiscal-top {
+      padding: 16px 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fiscal-id {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fiscal-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      color: var(--emerald-700);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .badge-emerald { background: var(--emerald-50); color: var(--emerald-800); border: 1px solid var(--emerald-100); }
+    .badge-amber { background: var(--amber-50); color: var(--amber-800); border: 1px solid var(--amber-300); }
+    .badge-sky { background: var(--sky-50); color: var(--sky-800); border: 1px solid #bae6fd; }
+    .badge-rose { background: var(--rose-100); color: var(--rose-800); border: 1px solid #fda4af; }
+
+    .fiscal-params {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      border-top: none;
+    }
+
+    .fiscal-param {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+    }
+
+    .fiscal-param:last-child { border-right: none; }
+
+    .fiscal-param span {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+
+    .fiscal-param strong {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .fiscal-param strong.is-emerald { color: var(--emerald-700); }
+
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-btn:hover {
+      background: var(--emerald-50);
+      border-color: #6ee7b7;
+      color: var(--emerald-800);
+    }
+
+    .alert-seniat {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-300);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--amber-800);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 6px 0 4px;
+    }
+
+    .kpi-value.is-emerald { color: var(--emerald-700); }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .table-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .table-header h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 11px 16px;
+      text-align: left;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    tbody tr:hover { background: #f8fafc; }
+
+    /* Formulario interactivo de Partida Doble */
+    .entry-box {
+      background: var(--emerald-50);
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .entry-box-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--emerald-800);
+      margin-bottom: 10px;
+    }
+
+    .entry-form {
+      display: grid;
+      grid-template-columns: 1.5fr 0.7fr auto;
+      gap: 10px;
+    }
+
+    .entry-form input {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid #a7f3d0;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+    }
+
+    .btn-emerald {
+      border: none;
+      background: var(--emerald-700);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-emerald:hover { background: var(--emerald-800); }
+
+    .companies-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .company-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (max-width: 1024px) {
+      .fiscal-params { grid-template-columns: repeat(3, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 42px;
+        bottom: 0;
+        left: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+      }
+      .sidebar.is-open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .fiscal-params { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid, .companies-grid, .entry-form { grid-template-columns: 1fr; }
+      .content-wrap { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Barra superior de retorno a Aetheris Systems -->
+  <div class="demo-banner">
+    <div class="demo-banner-left">
+      <span class="demo-pill-live">Demo Interactiva · Marca Blanca</span>
+      <span>Personalizable 100% con el logo, colores y razón social de tu empresa. Datos simulados.</span>
+    </div>
+    <div class="demo-banner-actions">
+      <button type="button" class="banner-btn banner-btn-primary" id="btn-request-pkg">Solicitar este Paquete</button>
+      <button type="button" class="banner-btn" id="btn-close-demo">&larr; Volver a Aetheris</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR INSTITUCIONAL MODO CLARO -->
+    <aside class="sidebar" id="demoSidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-icon">SC</div>
+          <div>
+            <span class="brand-name">TU FIRMA CONTABLE</span>
+            <span class="brand-tag">SENIAT • LOTTT</span>
+          </div>
+        </div>
+
+        <div class="sidebar-search">
+          <input type="text" id="moduleSearch" placeholder="Buscar módulo..." autocomplete="off" />
+        </div>
+
+        <nav class="sidebar-nav" id="sidebarNav">
+          <div>
+            <div class="nav-group-label">1. Escritorio Multi-Empresa</div>
+            <button type="button" class="nav-item is-active" data-view="dashboard">
+              <span>Dashboard Fiscal</span><span class="nav-badge">Activo</span>
+            </button>
+            <button type="button" class="nav-item" data-view="empresas">
+              <span>Empresas Clientes</span><span class="nav-badge">2</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="nav-group-label">2. Contabilidad General</div>
+            <button type="button" class="nav-item" data-view="plan">
+              <span>Plan de Cuentas</span><span class="nav-badge">220</span>
+            </button>
+            <button type="button" class="nav-item" data-view="diario">
+              <span>Libro Diario (Partida Doble)</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="nav-group-label">3. Tributario SENIAT</div>
+            <button type="button" class="nav-item" data-view="tributario">
+              <span>Libros IVA &amp; Retenciones</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="nav-group-label">4. Laboral LOTTT</div>
+            <button type="button" class="nav-item" data-view="nomina">
+              <span>Nómina &amp; Cestaticket</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="nav-group-label">5. Tesorería &amp; Control</div>
+            <button type="button" class="nav-item" data-view="bancos">
+              <span>Bancos &amp; Deberes</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <strong>Contador Demo</strong>
+        <span>Rol: Administrador · Modo Prueba</span>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="btnMobileMenu">☰ Menú</button>
+          <select id="tenantSwitcher" class="tenant-select" aria-label="Cambiar empresa activa">
+            <option value="andina">Corporación Industrial Andina C.A. (Especial)</option>
+            <option value="mercantil">Distribuidora Mercantil Centro C.A. (Ordinario)</option>
+          </select>
+        </div>
+
+        <div class="bcv-chip">
+          <span>Tasa Dólar BCV: Bs.</span>
+          <input type="number" id="bcvRate" step="0.10" min="1" value="45.80" aria-label="Tasa BCV" />
+        </div>
+      </header>
+
+      <main class="content-wrap" id="appContent"></main>
+    </div>
+  </div>
+
+  <script>
+    const TENANTS = {
+      andina: {
+        id: 'andina',
+        inicial: 'J',
+        nombre: 'Corporación Industrial Andina C.A.',
+        rif: 'J-30491822-0',
+        tipo: 'Especial',
+        direccion: 'Av. Bolívar Norte, Torre Ejecutiva, Piso 6, Valencia',
+        periodo: '2026-12',
+        retIva: '75%',
+        ivaIgtf: '16% / 3%',
+        ut: 'Bs. 9,00',
+        rep: 'Ing. Carlos Mendoza',
+        tel: '0241-855-4120',
+        ventasUsd: 48920,
+        comprasUsd: 21450,
+        retenciones: 18,
+        empleados: 24,
+        diario: [
+          ['AS-0142', '07/12/2026', '1.1.02.01 Banco Nacional · Cobro Factura #00912', 'Bs. 224.420,00', 'Bs. 0,00', 'Cuadrado'],
+          ['AS-0142', '07/12/2026', '4.1.01.01 Ventas Gravadas 16% · Cliente Beta', 'Bs. 0,00', 'Bs. 193.465,52', 'Cuadrado'],
+          ['AS-0142', '07/12/2026', '2.1.02.01 Débito Fiscal IVA (16%)', 'Bs. 0,00', 'Bs. 30.954,48', 'Cuadrado'],
+          ['AS-0141', '05/12/2026', '5.1.04.01 Gastos de Nómina Quincenal (LOTTT)', 'Bs. 147.018,00', 'Bs. 147.018,00', 'Cuadrado']
+        ],
+        seniat: [
+          ['20261200000018', 'Retención IVA 75%', 'Inversiones Omega C.A.', 'Bs. 146.560,00', 'Bs. 17.587,20', 'Emitido PDF'],
+          ['20261200000017', 'Retención ISLR (Dec. 1.808)', 'Servicios Logísticos Delta', 'Bs. 84.730,00', 'Bs. 1.694,60', 'Emitido PDF'],
+          ['FAC-009214', 'Libro de Ventas (16%)', 'Distribuidora Norte C.A.', 'Bs. 193.465,52', 'Bs. 30.954,48', 'Forma 30 OK'],
+          ['FAC-008810', 'Libro de Compras (+IGTF 3%)', 'Suministros Corporativos VE', 'Bs. 43.052,00', 'Bs. 6.888,32', 'Verificado']
+        ],
+        bancos: [
+          ['07/12/2026', 'Banesco · Cta. Cte. #4412', 'Transferencia Cliente Beta #88412', '+Bs. 224.420,00', 'Conciliado'],
+          ['05/12/2026', 'Mercantil · Cta. Cte. #1098', 'Lote Pago Nómina Quincenal', '-Bs. 147.018,00', 'Conciliado'],
+          ['10/12/2026', 'Deber Formal SENIAT', 'Declaración Quincenal IVA + Retenciones', 'Vence en 3 días', 'Alerta Activa'],
+          ['15/12/2026', 'Deber Formal BANAVIH', 'Aporte Mensual FAOV (3% Nómina)', 'Vence en 8 días', 'Programado']
+        ]
+      },
+      mercantil: {
+        id: 'mercantil',
+        inicial: 'J',
+        nombre: 'Distribuidora Mercantil Centro C.A.',
+        rif: 'J-41209874-5',
+        tipo: 'Ordinario',
+        direccion: 'Zona Industrial Sur, Galpón 14, Maracay',
+        periodo: '2026-12',
+        retIva: 'No Aplica',
+        ivaIgtf: '16% / 3%',
+        ut: 'Bs. 9,00',
+        rep: 'Lcda. Valeria Suárez',
+        tel: '0243-219-8840',
+        ventasUsd: 19640,
+        comprasUsd: 11200,
+        retenciones: 4,
+        empleados: 9,
+        diario: [
+          ['AS-0089', '07/12/2026', '1.1.01.01 Caja Principal · Ventas Contado Día', 'Bs. 68.700,00', 'Bs. 0,00', 'Cuadrado'],
+          ['AS-0089', '07/12/2026', '4.1.01.01 Ventas Mercancía Gravada 16%', 'Bs. 0,00', 'Bs. 59.224,14', 'Cuadrado'],
+          ['AS-0089', '07/12/2026', '2.1.02.01 Débito Fiscal IVA (16%)', 'Bs. 0,00', 'Bs. 9.475,86', 'Cuadrado']
+        ],
+        seniat: [
+          ['FAC-004112', 'Libro de Ventas (16%)', 'Comercial La Esperanza', 'Bs. 59.224,14', 'Bs. 9.475,86', 'Forma 30 OK'],
+          ['FAC-003990', 'Libro de Compras (16%)', 'Importadora Central C.A.', 'Bs. 41.220,00', 'Bs. 6.595,20', 'Verificado'],
+          ['20261200000004', 'Retención ISLR (2%)', 'Fletes Nacionales Express', 'Bs. 22.900,00', 'Bs. 458,00', 'Emitido PDF']
+        ],
+        bancos: [
+          ['07/12/2026', 'Banco de Venezuela · #7721', 'Punto de Venta Consolidado', '+Bs. 68.700,00', 'Conciliado'],
+          ['04/12/2026', 'Banesco · Cta. Cte. #2290', 'Pago Proveedor Importadora Central', '-Bs. 47.815,20', 'Conciliado'],
+          ['15/12/2026', 'Deber Formal SENIAT', 'Declaración Mensual IVA (Forma 30)', 'Vence en 8 días', 'En Curso']
+        ]
+      }
+    };
+
+    const PLAN_CUENTAS = [
+      ['1', 'ACTIVO', 'Grupo', 'Deudora'],
+      ['1.1.01.01', 'Caja Principal', 'Movimiento', 'Deudora'],
+      ['1.1.02.01', 'Banco Nacional · Cuenta Corriente', 'Movimiento', 'Deudora'],
+      ['1.1.03.01', 'Cuentas por Cobrar Comerciales', 'Movimiento', 'Deudora'],
+      ['1.1.04.01', 'Crédito Fiscal IVA (16%)', 'Movimiento', 'Deudora'],
+      ['2', 'PASIVO', 'Grupo', 'Acreedora'],
+      ['2.1.01.01', 'Cuentas por Pagar Proveedores', 'Movimiento', 'Acreedora'],
+      ['2.1.02.01', 'Débito Fiscal IVA (16%)', 'Movimiento', 'Acreedora'],
+      ['2.1.03.01', 'Retenciones de IVA por Enterar', 'Movimiento', 'Acreedora'],
+      ['2.1.04.01', 'Nómina y Prestaciones por Pagar (LOTTT)', 'Movimiento', 'Acreedora'],
+      ['4.1.01.01', 'Ventas Gravadas Alícuota General (16%)', 'Movimiento', 'Acreedora'],
+      ['5.1.04.01', 'Sueldos, Salarios y Cestaticket', 'Movimiento', 'Deudora']
+    ];
+
+    const state = {
+      tenantId: 'andina',
+      view: 'dashboard',
+      bcv: 45.8,
+      customDiario: { andina: [], mercantil: [] }
+    };
+
+    const fmtBs = (v) =>
+      'Bs. ' + Number(v).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const contentEl = document.getElementById('appContent');
+    const tenantSwitcher = document.getElementById('tenantSwitcher');
+    const bcvInput = document.getElementById('bcvRate');
+    const sidebar = document.getElementById('demoSidebar');
+
+    function setView(viewName) {
+      state.view = viewName;
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.view === viewName);
+      });
+      sidebar.classList.remove('is-open');
+      render();
+    }
+
+    function render() {
+      const t = TENANTS[state.tenantId];
+      const bcv = state.bcv;
+      const cestaBs = 40 * bcv;
+      const debito = t.ventasUsd * 0.16 * bcv;
+      const credito = t.comprasUsd * 0.16 * bcv;
+      const cuota = Math.max(0, debito - credito);
+      const diarioRows = [...state.customDiario[t.id], ...t.diario];
+
+      if (state.view === 'dashboard') {
+        contentEl.innerHTML = `
+          <div class="page-head">
+            <div>
+              <div class="page-eyebrow">Escritorio Contable Multi-Empresa • Empresa Activa</div>
+              <h1 class="page-title">Panel de Control Fiscal y Contable</h1>
+            </div>
+            <div class="mini-stats">
+              <div class="mini-stat"><span class="dot"></span> Empresas Activas: <strong>2</strong></div>
+              <div class="mini-stat"><span class="dot is-amber"></span> Sujetos Especiales: <strong>1</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="fiscal-top">
+              <div class="fiscal-id">
+                <div class="fiscal-avatar">${t.inicial}</div>
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:1.02rem;">${t.nombre}</strong>
+                    <span class="badge badge-emerald">${t.rif}</span>
+                    <span class="badge ${t.tipo === 'Especial' ? 'badge-amber' : 'badge-sky'}">
+                      ${t.tipo === 'Especial' ? 'Sujeto Pasivo Especial SENIAT' : 'Contribuyente Ordinario'}
+                    </span>
+                  </div>
+                  <div style="font-size:0.76rem;color:#64748b;margin-top:3px;">${t.direccion}</div>
+                </div>
+              </div>
+            </div>
+            <div class="fiscal-params">
+              <div class="fiscal-param"><span>Período Fiscal</span><strong class="is-emerald">${t.periodo}</strong></div>
+              <div class="fiscal-param"><span>% Retención IVA</span><strong>${t.retIva}</strong></div>
+              <div class="fiscal-param"><span>Alícuota IVA / IGTF</span><strong>${t.ivaIgtf}</strong></div>
+              <div class="fiscal-param"><span>Unidad Tributaria</span><strong>${t.ut}</strong></div>
+              <div class="fiscal-param"><span>Representante</span><strong>${t.rep}</strong></div>
+              <div class="fiscal-param"><span>Teléfono</span><strong>${t.tel}</strong></div>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:#94a3b8;">Acciones rápidas:</span>
+            <button type="button" class="quick-btn" onclick="window.__goView('diario')">+ Nuevo Asiento</button>
+            <button type="button" class="quick-btn" onclick="window.__goView('tributario')">Libros IVA (Compras / Ventas)</button>
+            <button type="button" class="quick-btn" onclick="window.__goView('nomina')">Calcular Nómina &amp; Cestaticket</button>
+            <button type="button" class="quick-btn" onclick="window.__goView('bancos')">Conciliar Banco</button>
+            <button type="button" class="quick-btn" onclick="window.__goView('plan')">Inspeccionar Plan de Cuentas</button>
+          </div>
+
+          <div class="alert-seniat">
+            <div>
+              <span class="badge badge-rose" style="margin-right:8px;">ALERTA FISCAL</span>
+              <strong>Calendario SENIAT:</strong> Declaración Quincenal IVA + Retenciones vence en 3 días.
+            </div>
+            <button type="button" class="quick-btn" onclick="window.__goView('bancos')">Ver Deberes Formales &rarr;</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Ventas del Período</div>
+              <div class="kpi-value is-emerald">$${t.ventasUsd.toLocaleString('en-US')}</div>
+              <div class="kpi-sub">${fmtBs(t.ventasUsd * bcv)} (BCV)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Cuota IVA (Forma 30)</div>
+              <div class="kpi-value">${fmtBs(cuota)}</div>
+              <div class="kpi-sub">Cuadro Resumen Art. 72 SENIAT</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Retenciones Emitidas</div>
+              <div class="kpi-value">${t.retenciones} Comp.</div>
+              <div class="kpi-sub">IVA (SNAT) e ISLR (Dec. 1.808)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Cestaticket ($40 × BCV)</div>
+              <div class="kpi-value is-emerald">${fmtBs(cestaBs)}</div>
+              <div class="kpi-sub">${t.empleados} trabajadores activos LOTTT</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-header">
+              <h3>Últimos Asientos del Libro Diario (Partida Doble)</h3>
+              <button type="button" class="quick-btn" onclick="window.__goView('diario')">Ir al Libro Diario &rarr;</button>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Asiento</th><th>Fecha</th><th>Cuenta &amp; Concepto</th><th>Debe</th><th>Haber</th><th>Estado</th></tr></thead>
+                <tbody>
+                  ${diarioRows.slice(0, 5).map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="badge badge-emerald">${r[5]}</span></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.view === 'empresas') {
+        contentEl.innerHTML = `
+          <div class="page-head">
+            <div>
+              <div class="page-eyebrow">Arquitectura Multi-Tenant</div>
+              <h1 class="page-title">Empresas Clientes Administradas</h1>
+            </div>
+          </div>
+          <div class="companies-grid">
+            ${Object.values(TENANTS).map((emp) => `
+              <div class="card company-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong>${emp.nombre}</strong>
+                  <span class="badge ${emp.id === state.tenantId ? 'badge-emerald' : 'badge-sky'}">${emp.id === state.tenantId ? 'ACTIVA' : 'DISPONIBLE'}</span>
+                </div>
+                <div style="font-size:0.82rem;color:#64748b;">RIF: <b>${emp.rif}</b> · Contribuyente ${emp.tipo} · Ret. IVA: ${emp.retIva}</div>
+                <div style="font-size:0.8rem;color:#64748b;">${emp.direccion}</div>
+                <div>
+                  <button type="button" class="btn-emerald" onclick="window.__switchTenant('${emp.id}')">
+                    ${emp.id === state.tenantId ? 'Empresa Activa en Sesión' : 'Activar Empresa en Sesión'}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.view === 'plan') {
+        contentEl.innerHTML = `
+          <div class="page-head">
+            <div>
+              <div class="page-eyebrow">Contabilidad General · 4 Niveles Jerárquicos</div>
+              <h1 class="page-title">Plan de Cuentas Parametrizable (220 Cuentas)</h1>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-header">
+              <h3>Muestra del Catálogo Contable · ${t.nombre}</h3>
+              <span class="badge badge-emerald">Clonación Automática Multi-Empresa</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Código</th><th>Nombre de la Cuenta</th><th>Tipo</th><th>Naturaleza</th></tr></thead>
+                <tbody>
+                  ${PLAN_CUENTAS.map((c) => `<tr><td><code><b>${c[0]}</b></code></td><td>${c[1]}</td><td><span class="badge ${c[2] === 'Grupo' ? 'badge-sky' : 'badge-emerald'}">${c[2]}</span></td><td>${c[3]}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.view === 'diario') {
+        contentEl.innerHTML = `
+          <div class="page-head">
+            <div>
+              <div class="page-eyebrow">Contabilidad General · Partida Doble Estricta</div>
+              <h1 class="page-title">Libro Diario Legal</h1>
+            </div>
+          </div>
+
+          <div class="entry-box">
+            <div class="entry-box-title">Prueba registrar un asiento contable en vivo (calcula IVA 16% y cuadra Debe = Haber automáticamente):</div>
+            <form class="entry-form" id="simEntryForm">
+              <input type="text" id="simDesc" placeholder="Concepto (ej. Factura #940 Servicios Corporativos)" required />
+              <input type="number" id="simUsd" placeholder="Monto USD (ej. 400)" min="1" step="0.01" required />
+              <button type="submit" class="btn-emerald">+ Contabilizar Asiento</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="table-header">
+              <h3>Asientos Registrados · Período ${t.periodo}</h3>
+              <span class="badge badge-emerald">Validación ACID: SUM(Debe) === SUM(Haber)</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Asiento</th><th>Fecha</th><th>Cuenta &amp; Concepto</th><th>Debe</th><th>Haber</th><th>Estado</th></tr></thead>
+                <tbody>
+                  ${diarioRows.map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="badge badge-emerald">${r[5]}</span></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        document.getElementById('simEntryForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const desc = document.getElementById('simDesc').value.trim();
+          const usd = parseFloat(document.getElementById('simUsd').value || '0');
+          if (!desc || !(usd > 0)) return;
+          const base = usd * state.bcv;
+          const iva = base * 0.16;
+          const total = base + iva;
+          const num = 'AS-0' + (143 + Math.floor(state.customDiario[t.id].length / 3));
+          const hoy = new Date().toLocaleDateString('es-VE');
+          state.customDiario[t.id].unshift(
+            [num, hoy, `1.1.02.01 Banco Nacional · ${desc}`, fmtBs(total), 'Bs. 0,00', 'Cuadrado'],
+            [num, hoy, `4.1.01.01 Ventas Gravadas · ${desc}`, 'Bs. 0,00', fmtBs(base), 'Cuadrado'],
+            [num, hoy, '2.1.02.01 Débito Fiscal IVA (16%)', 'Bs. 0,00', fmtBs(iva), 'Cuadrado']
+          );
+          render();
+        });
+      } else if (state.view === 'tributario') {
+        contentEl.innerHTML = `
+          <div class="page-head">
+            <div>
+              <div class="page-eyebrow">Módulo Tributario SENIAT</div>
+              <h1 class="page-title">Libros Auxiliares IVA &amp; Comprobantes de Retención</h1>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Débito Fiscal (16%)</div><div class="kpi-value is-emerald">${fmtBs(debito)}</div><div class="kpi-sub">Libro de Ventas</div></div>
+            <div class="kpi-card"><div class="kpi-label">Crédito Fiscal (16%)</div><div class="kpi-value">${fmtBs(credito)}</div><div class="kpi-sub">Libro de Compras</div></div>
+            <div class="kpi-card"><div class="kpi-label">Cuota IVA Forma 30</div><div class="kpi-value">${fmtBs(cuota)}</div><div class="kpi-sub">Resumen Art. 72</div></div>
+            <div class="kpi-card"><div class="kpi-label">Retención IVA / ISLR</div><div class="kpi-value is-emerald">${t.retIva}</div><div class="kpi-sub">SNAT/2015/0049 · Dec. 1.808</div></div>
+          </div>
+          <div class="card">
+            <div class="table-header"><h3>Comprobantes &amp; Libros del Período ${t.periodo}</h3><span class="badge badge-emerald">Imprimible PDF &amp; Excel</span></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>N° Comprobante / Doc.</th><th>Operación</th><th>Sujeto / Proveedor</th><th>Base Imponible</th><th>IVA / Retenido</th><th>Estado</th></tr></thead>
+                <tbody>
+                  ${t.seniat.map((r) => `<tr><td><code><b>${r[0]}</b></code></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="badge badge-emerald">${r[5]}</span></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.view === 'nomina') {
+        contentEl.innerHTML = `
+          <div class="page-head">
+            <div>
+              <div class="page-eyebrow">Módulo Laboral LOTTT · Sincronizado con BCV</div>
+              <h1 class="page-title">Nómina Quincenal, Prestaciones Art. 142 &amp; Cestaticket</h1>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Trabajadores Activos</div><div class="kpi-value">${t.empleados}</div><div class="kpi-sub">Directorio LOTTT</div></div>
+            <div class="kpi-card"><div class="kpi-label">Cestaticket ($40 × BCV)</div><div class="kpi-value is-emerald">${fmtBs(cestaBs)}</div><div class="kpi-sub">Tasa Bs. ${bcv.toFixed(2)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Deducciones Ley</div><div class="kpi-value">IVSS · FAOV</div><div class="kpi-sub">Cálculo 4 o 5 Lunes</div></div>
+            <div class="kpi-card"><div class="kpi-label">Recibos de Pago</div><div class="kpi-value is-emerald">PDF Masivo</div><div class="kpi-sub">Con monto en letras</div></div>
+          </div>
+          <div class="card">
+            <div class="table-header"><h3>Sábana de Nómina · Recalculada en vivo con Tasa BCV</h3></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Trabajador</th><th>Cargo</th><th>Salario Quincenal</th><th>Cestaticket BCV</th><th>Deducciones</th><th>Neto a Pagar</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Ana Sofía Paredes</b></td><td>Contadora Senior</td><td>${fmtBs(260 * bcv)}</td><td>${fmtBs(cestaBs)}</td><td>${fmtBs(18.5 * bcv)}</td><td><span class="badge badge-emerald">${fmtBs((260 + 40 - 18.5) * bcv)}</span></td></tr>
+                  <tr><td><b>Luis Eduardo Rojas</b></td><td>Analista Tributario</td><td>${fmtBs(190 * bcv)}</td><td>${fmtBs(cestaBs)}</td><td>${fmtBs(13.2 * bcv)}</td><td><span class="badge badge-emerald">${fmtBs((190 + 40 - 13.2) * bcv)}</span></td></tr>
+                  <tr><td><b>Mariana Gil</b></td><td>Coordinadora Admin.</td><td>${fmtBs(220 * bcv)}</td><td>${fmtBs(cestaBs)}</td><td>${fmtBs(15.4 * bcv)}</td><td><span class="badge badge-emerald">${fmtBs((220 + 40 - 15.4) * bcv)}</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.view === 'bancos') {
+        contentEl.innerHTML = `
+          <div class="page-head">
+            <div>
+              <div class="page-eyebrow">Tesorería &amp; Cumplimiento Fiscal</div>
+              <h1 class="page-title">Conciliación Bancaria &amp; Deberes Formales</h1>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-header"><h3>Movimientos Bancarios &amp; Alertas del Calendario Fiscal</h3></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Fecha</th><th>Banco / Organismo</th><th>Movimiento u Obligación</th><th>Monto / Plazo</th><th>Estado</th></tr></thead>
+                <tbody>
+                  ${t.bancos.map((r) => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td><td><span class="badge ${r[4].includes('Alerta') ? 'badge-amber' : 'badge-emerald'}">${r[4]}</span></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    window.__goView = setView;
+    window.__switchTenant = (id) => {
+      state.tenantId = id;
+      tenantSwitcher.value = id;
+      setView('dashboard');
+    };
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.dataset.view));
+    });
+
+    tenantSwitcher.addEventListener('change', () => {
+      state.tenantId = tenantSwitcher.value;
+      render();
+    });
+
+    bcvInput.addEventListener('input', () => {
+      const val = parseFloat(bcvInput.value);
+      if (val > 0) {
+        state.bcv = val;
+        render();
+      }
+    });
+
+    document.getElementById('moduleSearch').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.style.display = !q || btn.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
+    });
+
+    document.getElementById('btnMobileMenu').addEventListener('click', () => {
+      sidebar.classList.toggle('is-open');
+    });
+
+    document.getElementById('btn-close-demo').addEventListener('click', () => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'aetheris:close-fullscreen-demo' }, '*');
+      } else {
+        window.location.href = 'index.html';
+      }
+    });
+
+    document.getElementById('btn-request-pkg').addEventListener('click', () => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          { type: 'aetheris:select-package', baseValue: 'Suite Contable & Fiscal Multi-Empresa' },
+          '*'
+        );
+      } else {
+        window.location.href = 'index.html#configurador';
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

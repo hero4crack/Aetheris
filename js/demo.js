@@ -64,10 +64,10 @@ const CONTABLE_TENANTS = {
 
 const DEMO_CATALOG = {
   contable: {
-    badge: 'DEMO INTERACTIVA · JURIS CONTABLE (SYS-01)',
+    badge: 'DEMO INTERACTIVA · SYS-01',
     title: 'Suite Contable, Tributaria (SENIAT) & Nómina (LOTTT)',
     baseValue: 'Suite Contable & Fiscal Multi-Empresa',
-    interactiveContable: true
+    fullscreenUrl: 'demo-contable.html'
   },
 
   administrativo: {
@@ -204,6 +204,8 @@ export class AetherisDemoViewer {
   constructor(onSelectPackage) {
     this.onSelectPackage = onSelectPackage;
     this.modal = document.getElementById('demo-modal');
+    this.fullscreenOverlay = document.getElementById('fullscreen-demo-overlay');
+    this.fullscreenFrame = document.getElementById('fullscreen-demo-frame');
     this.closeBtn = document.getElementById('demo-close');
     this.dismissBtn = document.getElementById('demo-dismiss');
     this.selectBtn = document.getElementById('demo-select-package');
@@ -248,8 +250,24 @@ export class AetherisDemoViewer {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.fullscreenOverlay && !this.fullscreenOverlay.hasAttribute('hidden')) {
+        this.closeFullscreen();
+        return;
+      }
       if (e.key === 'Escape' && this.modal && !this.modal.hasAttribute('hidden')) {
         this.close();
+      }
+    });
+
+    window.addEventListener('message', (e) => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.type === 'aetheris:close-fullscreen-demo') {
+        this.closeFullscreen();
+      } else if (e.data.type === 'aetheris:select-package' && e.data.baseValue) {
+        this.closeFullscreen();
+        if (typeof this.onSelectPackage === 'function') {
+          this.onSelectPackage(e.data.baseValue);
+        }
       }
     });
 
@@ -264,31 +282,38 @@ export class AetherisDemoViewer {
 
   open(systemKey) {
     const sys = DEMO_CATALOG[systemKey];
-    if (!sys || !this.modal) return;
+    if (!sys) return;
 
     this.activeSystem = sys;
+
+    if (sys.fullscreenUrl && this.fullscreenOverlay && this.fullscreenFrame) {
+      this.fullscreenFrame.src = sys.fullscreenUrl;
+      this.fullscreenOverlay.removeAttribute('hidden');
+      return;
+    }
+
+    if (!this.modal) return;
     if (this.badgeEl) this.badgeEl.textContent = sys.badge;
     if (this.titleEl) this.titleEl.textContent = sys.title;
 
-    if (sys.interactiveContable) {
-      this.contableState.activeTabId = 'dashboard';
-      this.renderContableToolbar();
-      this.renderContableApp();
-    } else {
-      if (this.toolbarEl) {
-        this.toolbarEl.hidden = true;
-        this.toolbarEl.innerHTML = '';
-      }
-      if (this.interactiveBoxEl) {
-        this.interactiveBoxEl.hidden = true;
-        this.interactiveBoxEl.innerHTML = '';
-      }
-      if (this.companyEl) this.companyEl.textContent = sys.company || '';
-      this.renderTabs(sys.tabs);
-      this.renderTabContent(sys.tabs[0]);
+    if (this.toolbarEl) {
+      this.toolbarEl.hidden = true;
+      this.toolbarEl.innerHTML = '';
     }
-
+    if (this.interactiveBoxEl) {
+      this.interactiveBoxEl.hidden = true;
+      this.interactiveBoxEl.innerHTML = '';
+    }
+    if (this.companyEl) this.companyEl.textContent = sys.company || '';
+    this.renderTabs(sys.tabs);
+    this.renderTabContent(sys.tabs[0]);
     this.modal.removeAttribute('hidden');
+  }
+
+  closeFullscreen() {
+    if (!this.fullscreenOverlay) return;
+    this.fullscreenOverlay.setAttribute('hidden', '');
+    if (this.fullscreenFrame) this.fullscreenFrame.src = 'about:blank';
   }
 
   close() {

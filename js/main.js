@@ -11,7 +11,7 @@ import { AetherisAdminPanel } from './admin.js';
 const SYSTEM_SPECS = {
   contable: {
     tag: 'SISTEMA PROBADO · SYS-01 · SENIAT & LOTTT',
-    title: 'Suite Contable & Fiscal Multi-Empresa (Juris Contable)',
+    title: 'Suite Contable & Fiscal Multi-Empresa (SENIAT · LOTTT)',
     baseValue: 'Suite Contable & Fiscal Multi-Empresa',
     desc: 'Sistema web integral de Contabilidad General, Tributación (SENIAT) y Nómina (LOTTT) bajo arquitectura Multi-Tenant con sincronización automática de la tasa oficial Dólar BCV y 19 reportes legales imprimibles.',
     modules: [
