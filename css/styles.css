@@ -124,7 +124,7 @@ header {
   z-index: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: calc(var(--nav-height) + 32px) 0 96px;
+  padding: calc(var(--nav-height) + 32px) 0 112px;
   display: flex;
   flex-direction: column;
   opacity: 0;
@@ -156,8 +156,8 @@ header {
 /* HUD de Navegación Espacial */
 .spatial-hud {
   position: fixed;
-  left: 28px;
-  bottom: 26px;
+  left: 22px;
+  bottom: 18px;
   z-index: 80;
   display: flex;
   align-items: center;
@@ -448,9 +448,11 @@ header {
   top: var(--nav-height);
   left: 0;
   right: 0;
-  background: rgba(5, 13, 46, 0.96);
-  backdrop-filter: blur(16px);
+  background: rgba(5, 13, 46, 0.99);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid rgba(26, 77, 255, 0.35);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
   padding: 20px 24px 28px;
   display: flex;
   flex-direction: column;
@@ -552,6 +554,8 @@ header {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--accent-lime);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .metric-label {
