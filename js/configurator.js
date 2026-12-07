@@ -38,6 +38,8 @@ export class ProjectConfigurator {
     this.descInput = document.getElementById('project-description');
     this.descBadge = document.getElementById('desc-required-badge');
     this.errorBox = document.getElementById('config-error');
+    this.successBox = document.getElementById('config-success');
+    this.submitBtn = document.getElementById('submit-whatsapp-btn');
     this.summaryDl = document.getElementById('final-summary-dl');
     this.acceptTerms = document.getElementById('accept-terms');
 
@@ -126,6 +128,11 @@ export class ProjectConfigurator {
 
     if (stepNumber === 4) {
       this.renderFinalSummary();
+    }
+
+    if (window.innerWidth <= 768) {
+      const parentSec = this.form.closest('.section');
+      if (parentSec) parentSec.scrollTop = 0;
     }
   }
 
@@ -217,6 +224,12 @@ export class ProjectConfigurator {
     const timelineText = timelineEl
       ? `${timelineEl.value} — ${timelineEl.dataset.surcharge}`
       : 'Plazo Estándar';
+    const paymentEl = this.getSelectedPayment();
+    const paymentText = paymentEl
+      ? paymentEl.value.includes('2 Pagos')
+        ? '2 Pagos (50% / 50%)'
+        : '3 Pagos por Hitos (40% / 30% / 30%)'
+      : 'No seleccionado';
     const description = this.descInput?.value.trim() || 'Sin notas adicionales especificadas.';
 
     const rows = [
@@ -226,6 +239,7 @@ export class ProjectConfigurator {
         value: modules.length > 0 ? modules.join(' · ') : 'Configuración base estándar'
       },
       { label: 'Plazo y Tarifa', value: timelineText },
+      { label: 'Esquema de Pago', value: paymentText },
       { label: 'Requerimientos', value: description }
     ];
 
@@ -247,15 +261,28 @@ export class ProjectConfigurator {
   }
 
   showError(msg) {
+    if (this.successBox) this.successBox.hidden = true;
     if (!this.errorBox) return;
     this.errorBox.textContent = msg;
     this.errorBox.hidden = false;
   }
 
+  showSuccess(msg) {
+    if (this.errorBox) this.errorBox.hidden = true;
+    if (!this.successBox) return;
+    this.successBox.textContent = msg;
+    this.successBox.hidden = false;
+  }
+
   clearError() {
-    if (!this.errorBox) return;
-    this.errorBox.textContent = '';
-    this.errorBox.hidden = true;
+    if (this.errorBox) {
+      this.errorBox.textContent = '';
+      this.errorBox.hidden = true;
+    }
+    if (this.successBox) {
+      this.successBox.textContent = '';
+      this.successBox.hidden = true;
+    }
   }
 
   handleSubmit() {
@@ -296,36 +323,53 @@ export class ProjectConfigurator {
     const finalizeOrder = async (user) => {
       const clientName = user?.displayName || user?.email?.split('@')[0] || 'Cliente';
       const clientEmail = user?.email || '';
+      const originalBtnText = this.submitBtn?.textContent || 'Solicitar Cotización Formal por WhatsApp';
 
-      if (this.authManager) {
-        await this.authManager.saveOrderToFirestore({
-          modality: modality.value,
-          modules,
-          timeline: timeline.value,
-          surcharge: timeline.dataset.surcharge || '',
-          paymentPlan: payment.value,
-          description: description || ''
-        });
+      if (this.submitBtn) {
+        this.submitBtn.disabled = true;
+        this.submitBtn.textContent = 'Registrando solicitud...';
       }
 
-      const message = [
-        '*SOLICITUD DE COTIZACIÓN FORMAL — AETHERIS SYSTEMS*',
-        '',
-        `*Cliente:* ${clientName}${clientEmail ? ` (${clientEmail})` : ''}`,
-        `*Modalidad:* ${modality.value}`,
-        '*Módulos adicionales:*',
-        modulesText,
-        `*Plazo de entrega:* ${timeline.value} (${timeline.dataset.surcharge})`,
-        `*Esquema de pago aceptado:* ${payment.value}`,
-        `*Requerimientos / Notas:* ${description || 'Sin observaciones adicionales.'}`,
-        '',
-        'Solicito evaluación técnica y propuesta formal de arquitectura.'
-      ].join('\n');
+      try {
+        if (this.authManager) {
+          await this.authManager.saveOrderToFirestore({
+            modality: modality.value,
+            modules,
+            timeline: timeline.value,
+            surcharge: timeline.dataset.surcharge || '',
+            paymentPlan: payment.value,
+            description: description || ''
+          });
+        }
 
-      const url = buildDirectWhatsAppUrl(message);
-      const popup = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!popup) {
-        window.location.href = url;
+        const message = [
+          '*SOLICITUD DE COTIZACIÓN FORMAL — AETHERIS SYSTEMS*',
+          '',
+          `*Cliente:* ${clientName}${clientEmail ? ` (${clientEmail})` : ''}`,
+          `*Modalidad:* ${modality.value}`,
+          '*Módulos adicionales:*',
+          modulesText,
+          `*Plazo de entrega:* ${timeline.value} (${timeline.dataset.surcharge})`,
+          `*Esquema de pago aceptado:* ${payment.value}`,
+          `*Requerimientos / Notas:* ${description || 'Sin observaciones adicionales.'}`,
+          '',
+          'Solicito evaluación técnica y propuesta formal de arquitectura.'
+        ].join('\n');
+
+        this.showSuccess(
+          'Solicitud registrada en tu historial. Abriendo WhatsApp con tu resumen técnico...'
+        );
+
+        const url = buildDirectWhatsAppUrl(message);
+        const popup = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!popup) {
+          window.location.href = url;
+        }
+      } finally {
+        if (this.submitBtn) {
+          this.submitBtn.disabled = false;
+          this.submitBtn.textContent = originalBtnText;
+        }
       }
     };
 

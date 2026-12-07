@@ -184,15 +184,19 @@ export class AetherisAuthManager {
       this.auth = authMod.getAuth(this.app);
       this.db = fsMod.getFirestore(this.app);
 
+      authMod.getRedirectResult(this.auth).catch((err) => {
+        if (err) this.showStatus(translateAuthError(err), 'error');
+      });
+
       authMod.onAuthStateChanged(this.auth, (user) => {
         this.currentUser = user;
         this.updateUserUi(user);
 
-        if (user && this.modal && !this.modal.hasAttribute('hidden')) {
+        if (user && this.modal && !this.modal.hasAttribute('hidden') && !this.isRegistering) {
           this.closeModal();
         }
 
-        if (user && typeof this.pendingAction === 'function') {
+        if (user && typeof this.pendingAction === 'function' && !this.isRegistering) {
           const action = this.pendingAction;
           this.pendingAction = null;
           action(user);
@@ -274,6 +278,7 @@ export class AetherisAuthManager {
 
   closeModal() {
     if (!this.modal) return;
+    this.pendingAction = null;
     this.modal.setAttribute('hidden', '');
     this.clearStatus();
   }
@@ -351,6 +356,7 @@ export class AetherisAuthManager {
 
     try {
       if (this.authMode === 'register') {
+        this.isRegistering = true;
         const cred = await this.firebaseAuthMod.createUserWithEmailAndPassword(
           this.auth,
           email,
@@ -362,12 +368,19 @@ export class AetherisAuthManager {
         } catch {
           // No bloqueamos el acceso si el envío de verificación falla
         }
+        this.isRegistering = false;
         this.currentUser = this.auth.currentUser;
         this.updateUserUi(this.currentUser);
+        const pending = this.pendingAction;
+        this.closeModal();
+        if (typeof pending === 'function') {
+          pending(this.currentUser);
+        }
       } else {
         await this.firebaseAuthMod.signInWithEmailAndPassword(this.auth, email, password);
       }
     } catch (err) {
+      this.isRegistering = false;
       this.showStatus(translateAuthError(err), 'error');
     } finally {
       this.setLoading(false);
