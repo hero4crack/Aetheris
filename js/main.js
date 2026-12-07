@@ -10,22 +10,22 @@ import { AetherisAdminPanel } from './admin.js';
  */
 const SYSTEM_SPECS = {
   contable: {
-    tag: 'SISTEMA PROBADO · SYS-01',
-    title: 'Suite Contable & Fiscal Multi-Empresa',
+    tag: 'SISTEMA PROBADO · SYS-01 · SENIAT & LOTTT',
+    title: 'Suite Contable & Fiscal Multi-Empresa (Juris Contable)',
     baseValue: 'Suite Contable & Fiscal Multi-Empresa',
-    desc: 'Plataforma integral diseñada para firmas contables y grupos empresariales. Aislamiento lógico multi-empresa con branding propio por cliente.',
+    desc: 'Sistema web integral de Contabilidad General, Tributación (SENIAT) y Nómina (LOTTT) bajo arquitectura Multi-Tenant con sincronización automática de la tasa oficial Dólar BCV y 19 reportes legales imprimibles.',
     modules: [
-      'Plan de cuentas parametrizable por empresa y ejercicio fiscal',
-      'Libros Legales de Compra y Venta exportables',
-      'Cálculo y emisión de retenciones de IVA e ISLR',
-      'Gestión de Nómina y Recibos de Pago automatizados',
-      'Conciliación Bancaria y reportes financieros en PDF'
+      'Multi-Empresa con Tenant Switcher y clonación automática de Plan de Cuentas (220 cuentas)',
+      'Partida doble estricta: Libro Diario, Mayor Analítico, Comprobación 8 col., Resultados y Balance General',
+      'Módulo Tributario SENIAT: Libros Compras/Ventas (16%, 8%, 31%, IGTF 3%), Forma 30 y Retenciones IVA/ISLR',
+      'Módulo Laboral LOTTT: Nómina (IVSS, RPE, FAOV, INCES), Prestaciones Art. 142 y Cestaticket ($40 × BCV)',
+      'Conciliación Bancaria, Calendario de Deberes Formales, Auditoría y Respaldos SQL'
     ],
     specs: [
-      'Arquitectura: Multi-tenant con aislamiento de datos por compañía',
-      'Base de datos: Relacional ACID con auditoría de asientos',
-      'Seguridad: Cifrado de credenciales y roles por contador/cliente',
-      'Despliegue: Nube privada o servidor dedicado On-Premise'
+      'Arquitectura: Multi-Tenant con aislamiento estricto por empresa_id',
+      'Integridad: Transacciones ACID con cuadre obligatorio Debe === Haber',
+      'Seguridad: Roles granulares (Admin, Contador, Asistente), CSRF y cifrado de credenciales',
+      'Despliegue: Servidor local (On-Premise) o Nube privada con 19 reportes PDF/Excel'
     ]
   },
   administrativo: {

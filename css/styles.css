@@ -2122,6 +2122,92 @@ textarea:focus {
   margin-bottom: 16px;
 }
 
+.demo-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 31, 63, 0.58);
+  border: 1px solid rgba(46, 230, 197, 0.3);
+}
+
+.demo-toolbar[hidden],
+.demo-interactive-box[hidden] {
+  display: none !important;
+}
+
+.demo-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.demo-toolbar-group label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #a7ffeb;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.demo-tenant-select,
+.demo-bcv-input {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(26, 77, 255, 0.38);
+  background: rgba(5, 13, 46, 0.85);
+  color: var(--text-white);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.demo-bcv-input {
+  width: 92px;
+  color: var(--accent-lime);
+  font-weight: 700;
+}
+
+.demo-bcv-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.demo-interactive-box {
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(198, 255, 0, 0.06);
+  border: 1px dashed rgba(198, 255, 0, 0.4);
+}
+
+.demo-entry-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent-lime);
+  margin-bottom: 8px;
+}
+
+.demo-entry-fields {
+  display: grid;
+  grid-template-columns: 1.5fr 0.7fr auto;
+  gap: 8px;
+}
+
+.demo-entry-fields input {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(26, 77, 255, 0.35);
+  background: rgba(5, 13, 46, 0.85);
+  color: var(--text-white);
+  font-size: 0.82rem;
+}
+
 .demo-tab {
   background: rgba(5, 13, 46, 0.68);
   border: 1px solid rgba(26, 77, 255, 0.28);
@@ -3219,6 +3305,7 @@ textarea:focus {
   .card-actions,
   .card-actions-triple,
   .demo-kpis,
+  .demo-entry-fields,
   .admin-form-grid,
   .admin-milestone-row {
     grid-template-columns: 1fr;

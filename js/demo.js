@@ -2,66 +2,72 @@
  * Visor de Demos Interactivas en Sandbox Seguro (Solo Lectura / Datos Simulados) — Aetheris Systems
  * Permite explorar la interfaz real de cada paquete sin exponer código fuente ni bases de datos privadas.
  */
+const CONTABLE_TENANTS = {
+  andina: {
+    id: 'andina',
+    name: 'Corporación Industrial Andina C.A.',
+    rif: 'J-30491822-0',
+    tipo: 'Sujeto Pasivo Especial SENIAT',
+    retIva: '75%',
+    periodo: '2026-12',
+    ventasUsd: 48920,
+    comprasUsd: 21450,
+    retencionesIva: 18,
+    empleados: 24,
+    diario: [
+      ['AS-0142', '07/12/2026', '1.1.02.01 Banco Nacional · Cobro Factura #00912', 'Bs. 224.420,00', 'Bs. 0,00', 'Cuadrado'],
+      ['AS-0142', '07/12/2026', '4.1.01.01 Ventas Gravadas 16% · Cliente Beta', 'Bs. 0,00', 'Bs. 193.465,52', 'Cuadrado'],
+      ['AS-0142', '07/12/2026', '2.1.02.01 Débito Fiscal IVA (16%)', 'Bs. 0,00', 'Bs. 30.954,48', 'Cuadrado'],
+      ['AS-0141', '05/12/2026', '5.1.04.01 Gastos de Nómina Quincenal (LOTTT)', 'Bs. 147.018,00', 'Bs. 147.018,00', 'Cuadrado']
+    ],
+    seniat: [
+      ['20261200000018', 'Retención IVA 75%', 'Inversiones Omega C.A.', 'Bs. 146.560,00', 'Bs. 17.587,20', 'Emitido PDF'],
+      ['20261200000017', 'Retención ISLR (Dec. 1.808)', 'Servicios Logísticos Delta', 'Bs. 84.730,00', 'Bs. 1.694,60', 'Emitido PDF'],
+      ['FAC-009214', 'Libro de Ventas (16%)', 'Distribuidora Norte C.A.', 'Bs. 193.465,52', 'Bs. 30.954,48', 'Forma 30 OK'],
+      ['FAC-008810', 'Libro de Compras (+IGTF 3%)', 'Suministros Corporativos VE', 'Bs. 43.052,00', 'Bs. 6.888,32', 'Verificado']
+    ],
+    bancos: [
+      ['07/12/2026', 'Banesco · Cta. Cte. #4412', 'Transferencia Cliente Beta #88412', '+Bs. 224.420,00', 'Conciliado'],
+      ['05/12/2026', 'Mercantil · Cta. Cte. #1098', 'Lote Pago Nómina Quincenal', '-Bs. 147.018,00', 'Conciliado'],
+      ['10/12/2026', 'Deber Formal SENIAT', 'Declaración Quincenal IVA + Retenciones', 'Vence en 3 días', 'Alerta Activa'],
+      ['15/12/2026', 'Deber Formal BANAVIH', 'Aporte Mensual FAOV (3% Nómina)', 'Vence en 8 días', 'Programado']
+    ]
+  },
+  mercantil: {
+    id: 'mercantil',
+    name: 'Distribuidora Mercantil Centro C.A.',
+    rif: 'J-41209874-5',
+    tipo: 'Contribuyente Ordinario',
+    retIva: 'No Aplica',
+    periodo: '2026-12',
+    ventasUsd: 19640,
+    comprasUsd: 11200,
+    retencionesIva: 4,
+    empleados: 9,
+    diario: [
+      ['AS-0089', '07/12/2026', '1.1.01.01 Caja Principal · Ventas Contado Día', 'Bs. 68.700,00', 'Bs. 0,00', 'Cuadrado'],
+      ['AS-0089', '07/12/2026', '4.1.01.01 Ventas Mercancía Gravada 16%', 'Bs. 0,00', 'Bs. 59.224,14', 'Cuadrado'],
+      ['AS-0089', '07/12/2026', '2.1.02.01 Débito Fiscal IVA (16%)', 'Bs. 0,00', 'Bs. 9.475,86', 'Cuadrado']
+    ],
+    seniat: [
+      ['FAC-004112', 'Libro de Ventas (16%)', 'Comercial La Esperanza', 'Bs. 59.224,14', 'Bs. 9.475,86', 'Forma 30 OK'],
+      ['FAC-003990', 'Libro de Compras (16%)', 'Importadora Central C.A.', 'Bs. 41.220,00', 'Bs. 6.595,20', 'Verificado'],
+      ['20261200000004', 'Retención ISLR (2%)', 'Fletes Nacionales Express', 'Bs. 22.900,00', 'Bs. 458,00', 'Emitido PDF']
+    ],
+    bancos: [
+      ['07/12/2026', 'Banco de Venezuela · #7721', 'Punto de Venta Consolidado', '+Bs. 68.700,00', 'Conciliado'],
+      ['04/12/2026', 'Banesco · Cta. Cte. #2290', 'Pago Proveedor Importadora Central', '-Bs. 47.815,20', 'Conciliado'],
+      ['15/12/2026', 'Deber Formal SENIAT', 'Declaración Mensual IVA (Forma 30)', 'Vence en 8 días', 'En Curso']
+    ]
+  }
+};
+
 const DEMO_CATALOG = {
   contable: {
-    badge: 'DEMO SANDBOX · SYS-01',
-    title: 'Suite Contable & Fiscal Multi-Empresa',
+    badge: 'DEMO INTERACTIVA · JURIS CONTABLE (SYS-01)',
+    title: 'Suite Contable, Tributaria (SENIAT) & Nómina (LOTTT)',
     baseValue: 'Suite Contable & Fiscal Multi-Empresa',
-    company: 'Grupo Empresarial Demo S.A. · RIF J-30491822-0',
-    tabs: [
-      {
-        id: 'resumen',
-        label: 'Resumen Fiscal',
-        kpis: [
-          { label: 'Facturación Mes', value: '$48,920.00', trend: '+14.2%', accent: 'lime' },
-          { label: 'IVA Débito / Crédito', value: '$7,827.20', trend: 'Declarable', accent: 'cyan' },
-          { label: 'Retenciones ISLR', value: '$1,450.00', trend: '18 comprob.', accent: 'white' },
-          { label: 'Empresas Activas', value: '12', trend: 'Multi-Tenant', accent: 'lime' }
-        ],
-        tableTitle: 'Últimos Comprobantes & Asientos Contables',
-        columns: ['Fecha', 'Comprobante', 'Concepto / Empresa', 'Monto', 'Estado'],
-        rows: [
-          ['02/12/2026', 'RET-00419', 'Retención IVA 75% · Distribuidora Norte', '$1,240.00', 'Emitido PDF'],
-          ['02/12/2026', 'LIB-08812', 'Asiento Venta Diaria · Sucursal Centro', '$4,890.50', 'Cuadrado'],
-          ['01/12/2026', 'NOM-00104', 'Nómina Quincenal · 24 Empleados', '$6,420.00', 'Aprobado'],
-          ['30/11/2026', 'BAN-00931', 'Conciliación Banco Nacional #4412', '$18,300.00', 'Conciliado']
-        ]
-      },
-      {
-        id: 'libros',
-        label: 'Libros IVA / ISLR',
-        kpis: [
-          { label: 'Libro de Ventas', value: '142 Reg.', trend: 'Listo Seniat', accent: 'lime' },
-          { label: 'Libro de Compras', value: '89 Reg.', trend: 'Verificado', accent: 'cyan' },
-          { label: 'Base Imponible 16%', value: '$41,200.00', trend: 'Exacto', accent: 'white' },
-          { label: 'Exportación TXT/PDF', value: '1 Clic', trend: 'Automático', accent: 'lime' }
-        ],
-        tableTitle: 'Vista Previa · Libro Legal de Compras',
-        columns: ['Factura', 'Proveedor', 'Base Imponible', 'IVA 16%', 'Retenido'],
-        rows: [
-          ['FAC-009214', 'Inversiones Omega C.A.', '$3,200.00', '$512.00', '$384.00'],
-          ['FAC-008810', 'Servicios Logísticos Delta', '$1,850.00', '$296.00', '$222.00'],
-          ['FAC-007122', 'Suministros Corporativos VE', '$940.00', '$150.40', '$112.80']
-        ]
-      },
-      {
-        id: 'nomina',
-        label: 'Nómina & Recibos',
-        kpis: [
-          { label: 'Colaboradores', value: '24', trend: 'Activos', accent: 'lime' },
-          { label: 'Total Quincena', value: '$6,420.00', trend: 'Calculado', accent: 'cyan' },
-          { label: 'Recibos PDF', value: '24 / 24', trend: 'Enviados', accent: 'white' },
-          { label: 'Deducciones Ley', value: '100%', trend: 'IVSS / FAOV', accent: 'lime' }
-        ],
-        tableTitle: 'Nómina Quincenal · Personal Administrativo',
-        columns: ['Empleado', 'Cargo', 'Asignaciones', 'Deducciones', 'Neto a Pagar'],
-        rows: [
-          ['Ana Sofía Paredes', 'Contadora Senior', '$520.00', '$38.40', '$481.60'],
-          ['Luis Eduardo Rojas', 'Analista Fiscal', '$380.00', '$27.10', '$352.90'],
-          ['Mariana Gil', 'Coordinadora RRHH', '$450.00', '$32.50', '$417.50']
-        ]
-      }
-    ]
+    interactiveContable: true
   },
 
   administrativo: {
@@ -187,6 +193,13 @@ const DEMO_CATALOG = {
   }
 };
 
+function fmtBs(amount) {
+  return `Bs. ${Number(amount).toLocaleString('es-VE', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`;
+}
+
 export class AetherisDemoViewer {
   constructor(onSelectPackage) {
     this.onSelectPackage = onSelectPackage;
@@ -198,6 +211,8 @@ export class AetherisDemoViewer {
     this.badgeEl = document.getElementById('demo-badge');
     this.titleEl = document.getElementById('demo-title');
     this.companyEl = document.getElementById('demo-company');
+    this.toolbarEl = document.getElementById('demo-toolbar');
+    this.interactiveBoxEl = document.getElementById('demo-interactive-box');
     this.tabsEl = document.getElementById('demo-tabs');
     this.kpisEl = document.getElementById('demo-kpis');
     this.tableTitleEl = document.getElementById('demo-table-title');
@@ -205,6 +220,16 @@ export class AetherisDemoViewer {
     this.tbodyEl = document.getElementById('demo-tbody');
 
     this.activeSystem = null;
+    this.contableState = {
+      tenantId: 'andina',
+      tasaBcv: 45.8,
+      activeTabId: 'dashboard',
+      customDiarioEntries: {
+        andina: [],
+        mercantil: []
+      }
+    };
+
     this.bindEvents();
   }
 
@@ -244,16 +269,223 @@ export class AetherisDemoViewer {
     this.activeSystem = sys;
     if (this.badgeEl) this.badgeEl.textContent = sys.badge;
     if (this.titleEl) this.titleEl.textContent = sys.title;
-    if (this.companyEl) this.companyEl.textContent = sys.company;
 
-    this.renderTabs(sys.tabs);
-    this.renderTabContent(sys.tabs[0]);
+    if (sys.interactiveContable) {
+      this.contableState.activeTabId = 'dashboard';
+      this.renderContableToolbar();
+      this.renderContableApp();
+    } else {
+      if (this.toolbarEl) {
+        this.toolbarEl.hidden = true;
+        this.toolbarEl.innerHTML = '';
+      }
+      if (this.interactiveBoxEl) {
+        this.interactiveBoxEl.hidden = true;
+        this.interactiveBoxEl.innerHTML = '';
+      }
+      if (this.companyEl) this.companyEl.textContent = sys.company || '';
+      this.renderTabs(sys.tabs);
+      this.renderTabContent(sys.tabs[0]);
+    }
+
     this.modal.removeAttribute('hidden');
   }
 
   close() {
     if (!this.modal) return;
     this.modal.setAttribute('hidden', '');
+  }
+
+  renderContableToolbar() {
+    if (!this.toolbarEl) return;
+    const t = CONTABLE_TENANTS[this.contableState.tenantId];
+    this.toolbarEl.hidden = false;
+    this.toolbarEl.innerHTML = `
+      <div class="demo-toolbar-group">
+        <label for="demo-tenant-switcher">Empresa Activa (Multi-Tenant):</label>
+        <select id="demo-tenant-switcher" class="demo-tenant-select">
+          <option value="andina" ${t.id === 'andina' ? 'selected' : ''}>Corporación Industrial Andina C.A. (Especial)</option>
+          <option value="mercantil" ${t.id === 'mercantil' ? 'selected' : ''}>Distribuidora Mercantil Centro C.A. (Ordinario)</option>
+        </select>
+      </div>
+      <div class="demo-toolbar-group">
+        <label for="demo-bcv-input">Tasa Dólar BCV (Bs.):</label>
+        <input type="number" id="demo-bcv-input" class="demo-bcv-input" step="0.10" min="1" value="${this.contableState.tasaBcv.toFixed(2)}" />
+        <span class="demo-bcv-hint">Recalcula Cestaticket ($40) en vivo</span>
+      </div>
+    `;
+
+    const tenantSel = this.toolbarEl.querySelector('#demo-tenant-switcher');
+    const bcvInput = this.toolbarEl.querySelector('#demo-bcv-input');
+
+    tenantSel?.addEventListener('change', () => {
+      this.contableState.tenantId = tenantSel.value;
+      this.renderContableApp();
+    });
+
+    bcvInput?.addEventListener('input', () => {
+      const val = parseFloat(bcvInput.value);
+      if (val > 0) {
+        this.contableState.tasaBcv = val;
+        this.renderContableApp();
+      }
+    });
+  }
+
+  buildContableTabs() {
+    const t = CONTABLE_TENANTS[this.contableState.tenantId];
+    const bcv = this.contableState.tasaBcv;
+    const cestaticketBs = 40 * bcv;
+    const debitoIva = t.ventasUsd * 0.16 * bcv;
+    const creditoIva = t.comprasUsd * 0.16 * bcv;
+    const cuotaIva = Math.max(0, debitoIva - creditoIva);
+    const customRows = this.contableState.customDiarioEntries[t.id] || [];
+    const diarioRows = [...customRows, ...t.diario];
+
+    return [
+      {
+        id: 'dashboard',
+        label: 'Dashboard Fiscal',
+        kpis: [
+          { label: 'Ventas del Período', value: `$${t.ventasUsd.toLocaleString('en-US')}`, trend: fmtBs(t.ventasUsd * bcv), accent: 'lime' },
+          { label: 'Cuota IVA (Forma 30)', value: fmtBs(cuotaIva), trend: 'Art. 72 SENIAT', accent: 'cyan' },
+          { label: 'Retenciones Emitidas', value: `${t.retencionesIva} Comp.`, trend: `Ret. IVA ${t.retIva}`, accent: 'white' },
+          { label: 'Cestaticket ($40 × BCV)', value: fmtBs(cestaticketBs), trend: `${t.empleados} trabajadores`, accent: 'lime' }
+        ],
+        tableTitle: `Resumen Operativo · ${t.name} (${t.rif})`,
+        columns: ['Módulo', 'Estado Fiscal', 'Normativa / Referencia', 'Indicador', 'Condición'],
+        rows: [
+          ['Plan de Cuentas (4 Niveles)', '220 Cuentas Activas', 'Clonación Multi-Tenant', '100% Parametrizado', 'Operativo'],
+          ['Libros Legales IVA', 'Compras & Ventas', 'Art. 75–77 Regl. IVA', fmtBs(cuotaIva), 'Cuadrado'],
+          ['Nómina & Prestaciones', `${t.empleados} Empleados`, 'Art. 142 LOTTT + BCV', fmtBs(cestaticketBs), 'Al Día'],
+          ['19 Reportes Oficiales', 'PDF Foliado & Excel', 'Registro Mercantil / SENIAT', 'Listos 1 Clic', 'Disponible']
+        ]
+      },
+      {
+        id: 'diario',
+        label: 'Libro Diario (Partida Doble)',
+        interactiveEntry: true,
+        kpis: [
+          { label: 'Asientos Período', value: `${42 + Math.floor(customRows.length / 2)}`, trend: 'Partida Doble', accent: 'lime' },
+          { label: 'Validación ACID', value: 'Debe = Haber', trend: '0 Descuadres', accent: 'cyan' },
+          { label: 'Plan de Cuentas', value: '220 Cuentas', trend: '4 Niveles', accent: 'white' },
+          { label: 'Impresión Legal', value: 'Folio Sellado', trend: 'Doble Subrayado', accent: 'lime' }
+        ],
+        tableTitle: 'Libro Diario Legal — Prueba registrar un asiento simulado arriba',
+        columns: ['Asiento', 'Fecha', 'Cuenta & Concepto', 'Debe', 'Haber', 'Cuadre'],
+        rows: diarioRows
+      },
+      {
+        id: 'tributario',
+        label: 'Tributario SENIAT',
+        kpis: [
+          { label: 'Débito Fiscal (16%)', value: fmtBs(debitoIva), trend: 'Libro Ventas', accent: 'lime' },
+          { label: 'Crédito Fiscal (16%)', value: fmtBs(creditoIva), trend: 'Libro Compras', accent: 'cyan' },
+          { label: 'Retención IVA', value: t.retIva, trend: 'SNAT/2015/0049', accent: 'white' },
+          { label: 'Retención ISLR', value: 'Dec. 1.808', trend: 'Sustraendo Auto', accent: 'lime' }
+        ],
+        tableTitle: 'Comprobantes de Retención & Libros Auxiliares SENIAT',
+        columns: ['N° Comprobante / Doc.', 'Tipo Operación', 'Sujeto / Proveedor', 'Base Imponible', 'IVA / Retenido', 'Estado'],
+        rows: t.seniat
+      },
+      {
+        id: 'nomina',
+        label: 'Nómina LOTTT',
+        kpis: [
+          { label: 'Trabajadores Activos', value: String(t.empleados), trend: 'Ficha LOTTT', accent: 'lime' },
+          { label: 'Cestaticket ($40 × BCV)', value: fmtBs(cestaticketBs), trend: `Tasa Bs. ${bcv.toFixed(2)}`, accent: 'cyan' },
+          { label: 'Deducciones Ley', value: 'IVSS · FAOV', trend: '4 o 5 Lunes Auto', accent: 'white' },
+          { label: 'Recibos de Pago', value: 'PDF Masivo', trend: 'Monto en Letras', accent: 'lime' }
+        ],
+        tableTitle: 'Cálculo de Nómina Quincenal, Prestaciones Art. 142 y Cestaticket',
+        columns: ['Trabajador', 'Cargo', 'Salario Quincenal', 'Cestaticket BCV', 'Deducciones', 'Neto a Pagar'],
+        rows: [
+          ['Ana Sofía Paredes', 'Contadora Senior', fmtBs(260 * bcv), fmtBs(cestaticketBs), fmtBs(18.5 * bcv), fmtBs((260 + 40 - 18.5) * bcv)],
+          ['Luis Eduardo Rojas', 'Analista Tributario', fmtBs(190 * bcv), fmtBs(cestaticketBs), fmtBs(13.2 * bcv), fmtBs((190 + 40 - 13.2) * bcv)],
+          ['Mariana Gil', 'Coordinadora Admin.', fmtBs(220 * bcv), fmtBs(cestaticketBs), fmtBs(15.4 * bcv), fmtBs((220 + 40 - 15.4) * bcv)]
+        ]
+      },
+      {
+        id: 'bancos',
+        label: 'Bancos & Deberes',
+        kpis: [
+          { label: 'Cuentas Bancarias', value: '3 Activas', trend: 'Conciliación', accent: 'lime' },
+          { label: 'Alertas SENIAT', value: 'Activas', trend: 'Calendario Fiscal', accent: 'cyan' },
+          { label: 'Auditoría Usuarios', value: '100% Trazable', trend: 'Roles & Permisos', accent: 'white' },
+          { label: 'Respaldo SQL', value: '1 Clic', trend: 'Protegido', accent: 'lime' }
+        ],
+        tableTitle: 'Conciliación Bancaria & Calendario de Deberes Formales',
+        columns: ['Fecha', 'Banco / Ente', 'Movimiento u Obligación', 'Monto / Plazo', 'Estado'],
+        rows: t.bancos
+      }
+    ];
+  }
+
+  renderContableApp() {
+    const t = CONTABLE_TENANTS[this.contableState.tenantId];
+    if (this.companyEl) {
+      this.companyEl.textContent = `${t.name} · RIF ${t.rif} · ${t.tipo} · Período ${t.periodo}`;
+    }
+
+    const tabs = this.buildContableTabs();
+    const activeTab = tabs.find((x) => x.id === this.contableState.activeTabId) || tabs[0];
+
+    if (this.tabsEl) {
+      this.tabsEl.innerHTML = '';
+      tabs.forEach((tab) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `demo-tab${tab.id === activeTab.id ? ' is-active' : ''}`;
+        btn.textContent = tab.label;
+        btn.addEventListener('click', () => {
+          this.contableState.activeTabId = tab.id;
+          this.renderContableApp();
+        });
+        this.tabsEl.appendChild(btn);
+      });
+    }
+
+    this.renderTabContent(activeTab);
+
+    if (this.interactiveBoxEl) {
+      if (activeTab.interactiveEntry) {
+        this.interactiveBoxEl.hidden = false;
+        this.interactiveBoxEl.innerHTML = `
+          <form class="demo-entry-form" id="demo-entry-form">
+            <span class="demo-entry-label">Probar Partida Doble en vivo (con IVA 16% automático):</span>
+            <div class="demo-entry-fields">
+              <input type="text" id="demo-entry-desc" placeholder="Concepto (ej. Venta de servicios consultoría)" required />
+              <input type="number" id="demo-entry-usd" placeholder="Monto USD (ej. 500)" min="1" step="0.01" required />
+              <button type="submit" class="btn btn-lime btn-sm">+ Contabilizar Asiento</button>
+            </div>
+          </form>
+        `;
+        const entryForm = this.interactiveBoxEl.querySelector('#demo-entry-form');
+        entryForm?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const desc = entryForm.querySelector('#demo-entry-desc')?.value.trim();
+          const usd = parseFloat(entryForm.querySelector('#demo-entry-usd')?.value || '0');
+          if (!desc || !(usd > 0)) return;
+
+          const bcv = this.contableState.tasaBcv;
+          const baseBs = usd * bcv;
+          const ivaBs = baseBs * 0.16;
+          const totalBs = baseBs + ivaBs;
+          const num = `AS-0${143 + Math.floor((this.contableState.customDiarioEntries[t.id]?.length || 0) / 3)}`;
+          const today = new Date().toLocaleDateString('es-VE');
+
+          this.contableState.customDiarioEntries[t.id].unshift(
+            [num, today, `1.1.02.01 Banco Nacional · ${desc}`, fmtBs(totalBs), 'Bs. 0,00', 'Cuadrado'],
+            [num, today, `4.1.01.01 Ingresos Gravados · ${desc}`, 'Bs. 0,00', fmtBs(baseBs), 'Cuadrado'],
+            [num, today, '2.1.02.01 Débito Fiscal IVA (16%)', 'Bs. 0,00', fmtBs(ivaBs), 'Cuadrado']
+          );
+          this.renderContableApp();
+        });
+      } else {
+        this.interactiveBoxEl.hidden = true;
+        this.interactiveBoxEl.innerHTML = '';
+      }
+    }
   }
 
   renderTabs(tabs) {
