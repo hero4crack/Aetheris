@@ -99,7 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
     soluciones: { x: -1750, y: -1020, z: -2300, rotX: 16, rotY: -28 },   // Lejos diagonal sup. izq.
     configurador: { x: 1850, y: 1120, z: -4100, rotX: -18, rotY: 28 },   // Lejos diagonal inf. der.
     ingenieria: { x: 1650, y: -1150, z: -5800, rotX: 20, rotY: 24 },    // Lejos diagonal sup. der.
-    contacto: { x: -1620, y: 980, z: -7400, rotX: -16, rotY: -24 },      // Lejos diagonal inf. izq.
+    nosotros: { x: -1450, y: -650, z: -6800, rotX: 14, rotY: -20 },     // Estación Acerca de Nosotros
+    contacto: { x: -1620, y: 980, z: -7800, rotX: -16, rotY: -24 },      // Lejos diagonal inf. izq.
     admin: { x: 0, y: -1650, z: -8900, rotX: 22, rotY: 0 },               // Estación elevada Admin
     portal: { x: -1350, y: 1550, z: -8900, rotX: -20, rotY: -18 }         // Estación profunda Avances
   };

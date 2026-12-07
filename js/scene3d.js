@@ -53,6 +53,16 @@ export class AetherisScene3D {
         waveSpeed: 0.42,
         twistFactor: 5.0
       },
+      nosotros: {
+        rotY: -0.44, // Perspectiva corporativa equilibrada
+        rotX: 0.24,
+        rotZ: -0.14,
+        camX: -140,
+        camY: -95,
+        camZ: 850,
+        waveSpeed: 0.32,
+        twistFactor: 4.6
+      },
       contacto: {
         rotY: -0.52, // Diagonal inferior izquierda serena
         rotX: -0.34,
