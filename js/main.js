@@ -68,6 +68,17 @@ const SYSTEM_SPECS = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  // 0. Replicar Footer corporativo en todas las secciones públicas para tener Header y Footer siempre presentes
+  const baseFooter = document.querySelector('#contacto .site-footer');
+  if (baseFooter) {
+    ['inicio', 'soluciones', 'configurador', 'ingenieria', 'nosotros'].forEach((secId) => {
+      const sec = document.getElementById(secId);
+      if (sec && !sec.querySelector('.site-footer')) {
+        sec.appendChild(baseFooter.cloneNode(true));
+      }
+    });
+  }
+
   // 1. Inicializar Motor 3D de Viaje Espacial y Autenticación
   const scene3D = new AetherisScene3D('bg-canvas');
   const authManager = new AetherisAuthManager();
