@@ -496,7 +496,35 @@ header.navbar {
 }
 
 .hero-content {
-  max-width: 900px;
+  max-width: var(--container-max);
+}
+
+.hero-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 36px;
+  margin-bottom: 36px;
+}
+
+.hero-copy .hero-cta {
+  margin-bottom: 0;
+}
+
+.hero-visual {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 24px 50px rgba(5, 13, 46, 0.22);
+  background: #050b0f;
+}
+
+.hero-isometric-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
 }
 
 .hero-badge {
@@ -3204,13 +3232,98 @@ textarea:focus {
 }
 
 /* ==========================================================================
+   INTEGRACIÓN DE ASSETS VISUALES (INGENIERÍA & CONTACTO)
+   ========================================================================== */
+.engineering-showcase-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.75fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.engineering-showcase-grid .methodology-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.engineering-mockup-card {
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.engineering-mockup-img {
+  width: 100%;
+  height: 100%;
+  max-height: 480px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  display: block;
+}
+
+.cta-executive-split {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 28px;
+  align-items: center;
+  text-align: left;
+}
+
+.cta-executive-split .cta-subtitle {
+  margin-left: 0;
+}
+
+.cta-executive-split .cta-actions {
+  justify-content: flex-start;
+}
+
+.cta-advisor-card {
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
+  max-height: 360px;
+}
+
+.cta-advisor-img {
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+/* ==========================================================================
    RESPONSIVIDAD (TABLET & MOBILE — OPTIMIZADO PARA TIKTOK / SMARTPHONES)
    ========================================================================== */
 @media (max-width: 1024px) {
   .solutions-grid,
   .about-grid,
-  .faq-list {
+  .faq-list,
+  .hero-split,
+  .engineering-showcase-grid,
+  .cta-executive-split {
     grid-template-columns: 1fr;
+  }
+
+  .cta-executive-split {
+    text-align: center;
+  }
+
+  .cta-executive-split .cta-subtitle {
+    margin-left: auto;
+  }
+
+  .cta-executive-split .cta-actions {
+    justify-content: center;
+  }
+
+  .cta-advisor-card {
+    max-width: 300px;
+    margin: 0 auto;
   }
 
   .methodology-grid,
