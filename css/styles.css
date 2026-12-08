@@ -2106,6 +2106,24 @@ textarea:focus {
   display: block;
 }
 
+.video-modal-dialog {
+  max-width: 900px;
+}
+
+.video-player-wrap {
+  margin: 14px 0 20px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #020617;
+  border: 1px solid rgba(46, 230, 197, 0.32);
+}
+
+.video-player-frame {
+  width: 100%;
+  max-height: 68vh;
+  display: block;
+}
+
 .demo-header {
   display: flex;
   align-items: flex-start;

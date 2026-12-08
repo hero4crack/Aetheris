@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const configurator = new ProjectConfigurator('project-configurator', authManager);
 
   // 2b. Inicializar Visor de Demos Interactivas (Sandbox Seguro)
-  new AetherisDemoViewer((baseValue) => {
+  const demoViewer = new AetherisDemoViewer((baseValue) => {
     configurator.selectBaseSolution(baseValue);
     travelToStation('configurador');
   });
@@ -395,6 +395,71 @@ document.addEventListener('DOMContentLoaded', () => {
     if (activeBaseValue) {
       configurator.selectBaseSolution(activeBaseValue);
       closeModal();
+      travelToStation('configurador');
+    }
+  });
+
+  // 7. Modal de Video Explicativo de Paquetes
+  const videoModal = document.getElementById('video-modal');
+  const videoPlayer = document.getElementById('demo-video-player');
+  const videoTitle = document.getElementById('video-modal-title');
+  const videoClose = document.getElementById('video-modal-close');
+  const videoOpenDemoBtn = document.getElementById('video-open-demo');
+  const videoSelectBaseBtn = document.getElementById('video-select-base');
+
+  let activeVideoSystem = null;
+  let activeVideoBase = null;
+
+  const closeVideoModal = () => {
+    if (!videoModal) return;
+    if (videoPlayer) {
+      videoPlayer.pause();
+      videoPlayer.currentTime = 0;
+    }
+    videoModal.setAttribute('hidden', '');
+  };
+
+  document.querySelectorAll('.js-open-video').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!videoModal || !videoPlayer) return;
+      const src = btn.dataset.videoSrc;
+      if (!src) return;
+
+      activeVideoSystem = btn.dataset.system || null;
+      activeVideoBase = btn.dataset.baseValue || null;
+      if (videoTitle && btn.dataset.videoTitle) {
+        videoTitle.textContent = btn.dataset.videoTitle;
+      }
+      if (videoPlayer.getAttribute('src') !== src) {
+        videoPlayer.setAttribute('src', src);
+      }
+      videoModal.removeAttribute('hidden');
+      videoPlayer.play().catch(() => {});
+    });
+  });
+
+  videoClose?.addEventListener('click', closeVideoModal);
+  videoModal?.addEventListener('click', (e) => {
+    if (e.target === videoModal) closeVideoModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && videoModal && !videoModal.hasAttribute('hidden')) {
+      closeVideoModal();
+    }
+  });
+
+  videoOpenDemoBtn?.addEventListener('click', () => {
+    const sysKey = activeVideoSystem;
+    closeVideoModal();
+    if (sysKey) demoViewer.open(sysKey);
+  });
+
+  videoSelectBaseBtn?.addEventListener('click', () => {
+    const baseVal = activeVideoBase;
+    closeVideoModal();
+    if (baseVal) {
+      configurator.selectBaseSolution(baseVal);
       travelToStation('configurador');
     }
   });

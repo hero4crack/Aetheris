@@ -237,8 +237,9 @@
             </div>
             <div class="card-actions-triple">
               <button type="button" class="btn btn-demo js-open-demo" data-system="contable">Ver Demo Interactiva</button>
+              <button type="button" class="btn btn-outline js-open-video" data-video-src="assets/video/demo-contable.mp4" data-video-title="Suite Contable & Fiscal Multi-Empresa" data-system="contable" data-base-value="Suite Contable & Fiscal Multi-Empresa">Ver Video</button>
               <button type="button" class="btn btn-outline js-open-modal" data-system="contable">Especificaciones</button>
-              <button type="button" class="btn btn-lime js-use-base" data-base-value="Suite Contable & Fiscal Multi-Empresa">Solicitar Paquete</button>
+              <button type="button" class="btn btn-lime js-use-base" data-base-value="Suite Contable & Fiscal Multi-Empresa">Solicitar Paquete ($600)</button>
             </div>
           </article>
 
@@ -1229,6 +1230,24 @@
       <div class="modal-actions logout-modal-actions">
         <button type="button" class="btn btn-outline" id="delete-cancel-btn">Cancelar</button>
         <button type="button" class="btn btn-danger-glass" id="delete-confirm-btn">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Reproductor de Video Explicativo -->
+  <div class="modal-backdrop" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title" hidden>
+    <div class="modal-dialog glass-card video-modal-dialog">
+      <button type="button" class="modal-close" id="video-modal-close" aria-label="Cerrar video">&times;</button>
+      <span class="tag tag-lime">VIDEO EXPLICATIVO · AETHERIS SYSTEMS</span>
+      <h3 class="modal-title" id="video-modal-title">Suite Contable &amp; Fiscal Multi-Empresa</h3>
+
+      <div class="video-player-wrap">
+        <video id="demo-video-player" class="video-player-frame" controls playsinline preload="metadata"></video>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-demo" id="video-open-demo">Probar Demo Interactiva</button>
+        <button type="button" class="btn btn-lime" id="video-select-base">Solicitar este Paquete ($600)</button>
       </div>
     </div>
   </div>
