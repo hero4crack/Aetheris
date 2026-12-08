@@ -1974,6 +1974,25 @@ textarea:focus {
   gap: 10px;
 }
 
+.preview-image-wrap {
+  width: 100%;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.preview-screenshot {
+  width: 100%;
+  height: 175px;
+  object-fit: cover;
+  object-position: top left;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.package-dashboard-preview:hover .preview-screenshot {
+  transform: scale(1.03);
+}
+
 .preview-kpis {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
