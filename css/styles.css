@@ -11,12 +11,12 @@
   --text-white: #F6F7ED;
   --text-muted: #94A3B8;
 
-  /* Superficies Glassmorphism */
-  --glass-bg: rgba(5, 13, 46, 0.55);
-  --glass-bg-strong: rgba(5, 13, 46, 0.78);
-  --glass-border: 1px solid rgba(26, 77, 255, 0.28);
-  --glass-border-hover: rgba(198, 255, 0, 0.48);
-  --glass-blur: blur(10px);
+  /* Superficies Glassmorphism (mantiene paleta Midnight/Cobalt/Lime sobre fondo claro) */
+  --glass-bg: rgba(5, 13, 46, 0.88);
+  --glass-bg-strong: rgba(5, 13, 46, 0.94);
+  --glass-border: 1px solid rgba(26, 77, 255, 0.26);
+  --glass-border-hover: rgba(198, 255, 0, 0.6);
+  --glass-blur: blur(12px);
 
   /* Tipografía */
   --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
@@ -44,14 +44,14 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
-  background-color: var(--bg-midnight);
-  color: var(--text-white);
+  background-color: #F4F8FC;
+  color: var(--bg-midnight);
 }
 
 body {
   font-family: var(--font-body);
-  color: var(--text-white);
-  background-color: var(--bg-midnight);
+  color: var(--bg-midnight);
+  background-color: #F4F8FC;
   line-height: 1.6;
   height: 100vh;
   width: 100vw;
@@ -93,8 +93,8 @@ section {
   background: transparent !important;
 }
 
-header {
-  background: transparent !important;
+header.navbar {
+  background: rgba(5, 13, 46, 0.92) !important;
 }
 
 /* Escenario Espacial 3D */
@@ -164,7 +164,7 @@ header {
   gap: 14px;
   padding: 10px 16px;
   border-radius: 999px;
-  background: rgba(5, 13, 46, 0.58);
+  background: rgba(5, 13, 46, 0.88);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(46, 230, 197, 0.28);
@@ -211,11 +211,15 @@ header {
   display: inline-block;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent-lime);
+  color: var(--accent-cobalt);
   margin-bottom: 12px;
+}
+
+.glass-card .section-eyebrow {
+  color: var(--accent-lime);
 }
 
 .section-title {
@@ -224,14 +228,18 @@ header {
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  color: var(--text-white);
+  color: var(--bg-midnight);
   margin-bottom: 16px;
 }
 
 .section-desc {
   font-size: 1.05rem;
-  color: var(--text-muted);
+  color: #334155;
   max-width: 64ch;
+}
+
+.glass-card {
+  color: var(--text-white);
 }
 
 /* Glassmorphism Base */
@@ -522,15 +530,26 @@ header {
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.025em;
-  color: var(--text-white);
+  color: var(--bg-midnight);
   margin-bottom: 22px;
 }
 
 .hero-subtitle {
   font-size: clamp(1.05rem, 1.8vw, 1.25rem);
-  color: var(--text-muted);
+  color: #334155;
   max-width: 62ch;
   margin-bottom: 36px;
+}
+
+.hero-cta .btn-outline {
+  background-color: rgba(5, 13, 46, 0.9);
+  border-color: rgba(26, 77, 255, 0.55);
+  color: var(--text-white);
+}
+
+.hero-cta .btn-outline:hover {
+  background-color: var(--bg-midnight);
+  border-color: var(--accent-lime);
 }
 
 .hero-cta {
@@ -1292,7 +1311,7 @@ textarea:focus {
   flex-shrink: 0;
   margin-top: 64px;
   border-top: 1px solid rgba(26, 77, 255, 0.25);
-  background: rgba(5, 13, 46, 0.78);
+  background: rgba(5, 13, 46, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   padding: 52px 0 92px;
@@ -2400,9 +2419,19 @@ textarea:focus {
 }
 
 .portal-client-email {
-  color: var(--accent-lime);
+  color: var(--accent-cobalt);
   font-family: var(--font-mono);
   font-size: 0.92rem;
+}
+
+.admin-header-actions .btn-outline {
+  background-color: rgba(5, 13, 46, 0.9);
+  color: var(--text-white);
+}
+
+.admin-header-actions .btn-demo {
+  background-color: rgba(5, 13, 46, 0.9);
+  color: #a7ffeb;
 }
 
 .portal-body {

@@ -290,11 +290,11 @@ export class AetherisScene3D {
       20,
       this.width * 0.5,
       this.height * 0.5,
-      Math.max(this.width, this.height) * 0.9
+      Math.max(this.width, this.height) * 0.92
     );
-    grad.addColorStop(0, '#072738');
-    grad.addColorStop(0.45, '#051430');
-    grad.addColorStop(1, '#050D2E');
+    grad.addColorStop(0, '#FFFFFF');
+    grad.addColorStop(0.55, '#F4F8FC');
+    grad.addColorStop(1, '#E6EFFA');
     this.ctx.fillStyle = grad;
     this.ctx.fillRect(0, 0, this.width, this.height);
   }
@@ -324,12 +324,12 @@ export class AetherisScene3D {
 
   getColorRGB(palette, edgeFactor) {
     if (palette === 'lime') {
-      return edgeFactor > 0.8 ? '198, 255, 0' : '110, 245, 200';
+      return edgeFactor > 0.8 ? '132, 204, 22' : '16, 185, 129';
     }
     if (palette === 'mint') {
-      return edgeFactor > 0.8 ? '185, 255, 238' : '46, 230, 197';
+      return edgeFactor > 0.8 ? '26, 77, 255' : '14, 165, 164';
     }
-    return edgeFactor > 0.84 ? '246, 247, 237' : '56, 212, 224';
+    return edgeFactor > 0.84 ? '5, 13, 46' : '26, 77, 255';
   }
 
   animate(now) {
@@ -366,7 +366,7 @@ export class AetherisScene3D {
     this.drawBackground();
 
     this.ctx.save();
-    this.ctx.globalCompositeOperation = 'lighter';
+    this.ctx.globalCompositeOperation = 'source-over';
 
     for (let r = 0; r < this.ribbons.length; r++) {
       const rib = this.ribbons[r];
@@ -389,7 +389,7 @@ export class AetherisScene3D {
           this.ctx.lineTo(p.x, p.y);
         }
       }
-      this.ctx.strokeStyle = 'rgba(46, 230, 197, 0.036)';
+      this.ctx.strokeStyle = 'rgba(26, 77, 255, 0.045)';
       this.ctx.lineWidth = 30;
       this.ctx.lineCap = 'round';
       this.ctx.stroke();
@@ -399,7 +399,7 @@ export class AetherisScene3D {
         const v = (s / (rib.strands - 1)) * 2 - 1;
         const edgeFactor = Math.abs(v);
         const rgb = this.getColorRGB(rib.palette, edgeFactor);
-        const baseAlpha = 0.055 + Math.pow(edgeFactor, 3.0) * 0.24;
+        const baseAlpha = 0.09 + Math.pow(edgeFactor, 2.6) * 0.34;
 
         const pts = [];
         for (let i = 0; i <= rib.segments; i++) {
@@ -465,8 +465,8 @@ export class AetherisScene3D {
       if (alpha < 0.02) continue;
 
       this.ctx.fillStyle = pt.isLime
-        ? `rgba(198, 255, 0, ${alpha.toFixed(3)})`
-        : `rgba(167, 255, 235, ${alpha.toFixed(3)})`;
+        ? `rgba(101, 163, 13, ${(alpha * 0.85).toFixed(3)})`
+        : `rgba(26, 77, 255, ${(alpha * 0.68).toFixed(3)})`;
 
       this.ctx.beginPath();
       this.ctx.arc(proj.x, proj.y, Math.max(0.7, proj.scale * pt.size * 1.3), 0, Math.PI * 2);
